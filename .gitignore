@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Môi trường ảo
+.venv/
+venv/
+env/
+
+# File bí mật - KHÔNG đẩy lên GitHub
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Log
+*.log

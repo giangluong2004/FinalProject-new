@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Điều Khiển Quản Trị - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ══════════════════════════════════════════════
+             1. SIDEBAR (THANH ĐIỀU HƯỚNG DỌC)
+             ══════════════════════════════════════════════ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    Logistics <span>Express</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/dashboard" class="nav-link active">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Quản lý vận đơn</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/orders" class="nav-link">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Danh sách đơn hàng</span>
+                            <span class="nav-badge" id="ordersCountBadge">New</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/orders/create" class="nav-link">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>Tạo vận đơn mới</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Điều phối & Lộ trình</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/shipping" class="nav-link">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Quản lý vận chuyển</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tracking" class="nav-link">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Tra cứu lộ trình</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Đối tác & Hệ thống</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/users" class="nav-link">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Khách hàng & Tài xế</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/profile" class="nav-link">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Mini User Card in Sidebar -->
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">
+                        U
+                    </div>
+                    <div class="sidebar-user-details">
+                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Khách hàng</div>
+                    </div>
+                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══════════════════════════════════════════════
+             2. MAIN CONTENT (NỘI DUNG CHÍNH)
+             ══════════════════════════════════════════════ -->
+        <div class="main-wrapper">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Tra cứu mã vận đơn (VD...), tên người gửi, SĐT...">
+                </div>
+
+                <div class="header-actions">
+                    <div class="status-indicator-pill">
+                        <span class="status-dot-pulse"></span>
+                        <span>Gateway: Trực tuyến</span>
+                    </div>
+
+                    <a href="/" class="panel-action-btn" title="Về trang chủ">
+                        <i class="fa-solid fa-house" style="font-size: 16px;"></i> Trang chủ
+                    </a>
+                </div>
+            </header>
+
+            <!-- Body Container -->
+            <main class="content-body">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <div class="welcome-text">
+                        <h2>Xin chào, <span id="dashDisplayName">Bạn</span>! 👋</h2>
+                        <p id="dashGreetingSub">Hệ thống ghi nhận trạng thái luồng vận chuyển đang hoạt động ổn định và thông suốt.</p>
+                    </div>
+                    <div class="welcome-actions">
+                        <a href="/orders/create" class="btn-banner-action btn-banner-primary">
+                            <i class="fa-solid fa-plus"></i> Tạo Vận Đơn Mới
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Stat Cards -->
+                <section class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tổng vận đơn</span>
+                            <div class="kpi-icon-box icon-blue">
+                                <i class="fa-solid fa-box-archive"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiTotalOrders">--</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-circle-check"></i> Số liệu thực tế</span>
+                            <span class="trend-text">từ cơ sở dữ liệu</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Đang trên đường giao</span>
+                            <div class="kpi-icon-box icon-orange">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiShippingOrders">--</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #ea580c;"><i class="fa-solid fa-truck"></i> Vận chuyển</span>
+                            <span class="trend-text">đang thực hiện</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Giao thành công</span>
+                            <div class="kpi-icon-box icon-green">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiDeliveredOrders">--</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-shield-halved"></i> Hoàn thành</span>
+                            <span class="trend-text">đúng cam kết</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Cần xử lý / Chờ nhận</span>
+                            <div class="kpi-icon-box icon-purple">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="kpiPendingOrders">--</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #7c3aed;"><i class="fa-solid fa-clock"></i> Chờ duyệt</span>
+                            <span class="trend-text">hoặc phân tài xế</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-grid">
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fa-solid fa-chart-line" style="color: var(--primary);"></i>
+                                Xu hướng vận đơn trong tuần
+                            </h3>
+                            <span style="font-size: 13px; color: var(--text-muted);">Cập nhật tự động</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="weeklyOrdersChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fa-solid fa-chart-pie" style="color: #ea580c;"></i>
+                                Cơ cấu trạng thái đơn
+                            </h3>
+                            <span style="font-size: 13px; color: var(--text-muted);">Hôm nay</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="statusDonutChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Bottom Section: Recent Orders & Live Feed -->
+                <section class="bottom-grid">
+                    <!-- Recent Orders Table -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+                                Vận đơn phát sinh gần nhất
+                            </h3>
+                            <a href="/orders" class="panel-action-btn">Xem tất cả đơn hàng →</a>
+                        </div>
+                        
+                        <div style="overflow-x: auto;">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Người gửi / Nhận</th>
+                                        <th>Tuyến vận chuyển</th>
+                                        <th>Trạng thái</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersTbody">
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                            Đang tải dữ liệu vận đơn gần nhất...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Live Activity Timeline -->
+                    <div class="dashboard-panel">
+                        <div class="panel-header">
+                            <h3 class="panel-title">
+                                <i class="fa-solid fa-bolt" style="color: #f59e0b;"></i>
+                                Hoạt động trực tiếp
+                            </h3>
+                        </div>
+
+                        <div class="activity-feed">
+                            <div class="activity-item">
+                                <div class="activity-icon-bullet icon-green">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h5>Giao thành công kiện hàng #VD20261099</h5>
+                                    <p>Tài xế Nguyễn Văn B đã hoàn thành đơn cho khách tại Q.1 TP.HCM</p>
+                                    <div class="activity-time">5 phút trước</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon-bullet icon-blue">
+                                    <i class="fa-solid fa-truck"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h5>Xuất kho trung chuyển Đà Nẵng</h5>
+                                    <p>Kiện hàng #VD20261101 đã được bốc dỡ lên xe tải đường dài</p>
+                                    <div class="activity-time">18 phút trước</div>
+                                </div>
+                            </div>
+
+                            <div class="activity-item">
+                                <div class="activity-icon-bullet icon-orange">
+                                    <i class="fa-solid fa-box"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <h5>Đơn hàng mới được khởi tạo</h5>
+                                    <p>Khách hàng tạo đơn #VD20261104 giao hỏa tốc</p>
+                                    <div class="activity-time">42 phút trước</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/api/orderApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/dashboard.js"></script>
+</body>
+</html>

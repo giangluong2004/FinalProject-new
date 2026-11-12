@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Vận Chuyển & Điều Phối - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/static/css/pages/orders.css">
+    <link rel="stylesheet" href="/static/css/pages/shipping.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ══════════════════════════════════════════════
+             1. SIDEBAR
+             ══════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    Logistics <span>Express</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/dashboard" class="nav-link">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Quản lý vận đơn</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/orders" class="nav-link">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Danh sách đơn hàng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/orders/create" class="nav-link">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>Tạo vận đơn mới</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Điều phối & Lộ trình</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/shipping" class="nav-link active">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Quản lý vận chuyển</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tracking" class="nav-link">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Tra cứu lộ trình</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Đối tác & Hệ thống</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/users" class="nav-link">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Khách hàng & Tài xế</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/profile" class="nav-link">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
+                    <div class="sidebar-user-details">
+                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Quản trị viên</div>
+                    </div>
+                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══════════════════════════════════════════════
+             2. MAIN WRAPPER
+             ══════════════════════════════════════════════ -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
+                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
+                    <span>/</span>
+                    <span style="color: var(--primary);">Quản lý vận chuyển</span>
+                </div>
+
+                <div class="header-actions">
+                    <button id="btnOpenCreateShipmentModal" class="btn-banner-action btn-banner-primary" style="padding: 8px 18px; font-size: 13.5px; background: var(--primary); color: #ffffff;">
+                        <i class="fa-solid fa-plus"></i> Điều Phối Chuyến Mới
+                    </button>
+                </div>
+            </header>
+
+            <!-- Body Content -->
+            <main class="content-body">
+                <!-- Page Title -->
+                <div class="order-list-header">
+                    <div>
+                        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-heading); margin-bottom: 4px;">
+                            🚚 Quản Lý Chuyến Hàng & Điều Phối Vận Tải
+                        </h1>
+                        <p style="font-size: 14px; color: var(--text-muted);">
+                            Chỉ định tài xế, tuyến đường và cập nhật tiến độ vận chuyển thời gian thực.
+                        </p>
+                    </div>
+
+                    <button id="btnRefreshShipments" class="btn-page" style="padding: 9px 16px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
+                </div>
+
+                <!-- 4 KPI Stat Cards (Dùng kpi-grid chuẩn của dashboard) -->
+                <section class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tổng số chuyến</span>
+                            <div class="kpi-icon-box icon-blue">
+                                <i class="fa-solid fa-truck-ramp-box"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statTotalShipments">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-circle-check"></i> Toàn hệ thống</span>
+                            <span class="trend-text">chuyến hàng</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Chờ lấy hàng</span>
+                            <div class="kpi-icon-box icon-purple">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statWaitingShipments">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #d97706;"><i class="fa-solid fa-hourglass-half"></i> Chờ điều phối</span>
+                            <span class="trend-text">tiếp nhận</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Đang vận chuyển</span>
+                            <div class="kpi-icon-box icon-orange">
+                                <i class="fa-solid fa-truck-fast"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statInTransitShipments">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #ea580c;"><i class="fa-solid fa-route"></i> Đang giao vận</span>
+                            <span class="trend-text">trên đường</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Giao thành công</span>
+                            <div class="kpi-icon-box icon-green">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statCompletedShipments">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-shield-halved"></i> Hoàn thành</span>
+                            <span class="trend-text">giao bưu kiện</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Filter Tabs Bar -->
+                <div class="filter-tabs-bar">
+                    <button class="filter-tab-btn active" data-status="all">
+                        Tất cả <span class="tab-badge" id="badgeAll">0</span>
+                    </button>
+                    <button class="filter-tab-btn" data-status="waiting">
+                        <i class="fa-solid fa-clock" style="color: #f59e0b;"></i> Chờ lấy hàng <span class="tab-badge" id="badgeWaiting">0</span>
+                    </button>
+                    <button class="filter-tab-btn" data-status="in_transit">
+                        <i class="fa-solid fa-truck-moving" style="color: #2563eb;"></i> Đang vận chuyển <span class="tab-badge" id="badgeInTransit">0</span>
+                    </button>
+                    <button class="filter-tab-btn" data-status="delivering">
+                        <i class="fa-solid fa-motorcycle" style="color: #ea580c;"></i> Đang giao hàng <span class="tab-badge" id="badgeDelivering">0</span>
+                    </button>
+                    <button class="filter-tab-btn" data-status="completed">
+                        <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Hoàn thành <span class="tab-badge" id="badgeCompleted">0</span>
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="order-search-bar">
+                    <div class="order-search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="shipmentSearchInput" placeholder="Tìm kiếm theo mã chuyến (VC...), mã đơn (VD...), tên tài xế, SĐT...">
+                    </div>
+                </div>
+
+                <!-- Table Card Panel -->
+                <div class="dashboard-panel" style="padding: 0; overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table class="custom-table" id="shipmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Mã chuyến</th>
+                                    <th>Mã vận đơn</th>
+                                    <th>Tài xế phụ trách</th>
+                                    <th>Tuyến đường</th>
+                                    <th>Điểm giao hàng</th>
+                                    <th>Trạng thái</th>
+                                    <th>Khởi tạo</th>
+                                    <th style="text-align: right;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shipmentsTableBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--primary);"></i>
+                                        <div style="margin-top: 10px;">Đang tải danh sách chuyến hàng...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyShipmentsState" style="display: none; text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 48px; margin-bottom: 14px;">🚚</div>
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-heading); margin-bottom: 6px;">Không tìm thấy chuyến hàng nào</h3>
+                        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">Chưa có chuyến hàng nào khớp với điều kiện lọc hiện tại.</p>
+                        <button id="btnEmptyCreateShipment" class="btn-banner-action btn-banner-primary" style="background: var(--primary); color: #ffffff; padding: 10px 20px;">
+                            + Điều phối chuyến đầu tiên
+                        </button>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container" id="paginationContainer">
+                        <div class="pagination-info" id="paginationInfo">
+                            Hiển thị 0 chuyến hàng
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="btn-page" id="btnPrevPage" disabled>
+                                <i class="fa-solid fa-chevron-left"></i> Trước
+                            </button>
+                            <span id="currentPageBadge" style="padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--text-heading);">
+                                Trang 1
+                            </span>
+                            <button class="btn-page" id="btnNextPage" disabled>
+                                Sau <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         MODAL 1: ĐIỀU PHỐI / TẠO CHUYẾN HÀNG MỚI
+         ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalCreateShipment">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-truck-ramp-box" style="color: var(--primary); margin-right: 8px;"></i> Điều Phối Chuyến Hàng Mới</h3>
+                <button type="button" class="modal-close-btn" id="btnCloseCreateModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formCreateShipment">
+                <div class="modal-body">
+                    <!-- Chọn đơn hàng -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            Chọn vận đơn chờ phân công <span class="required">*</span>
+                        </label>
+                        <select id="selectOrderToAssign" class="form-control" required>
+                            <option value="">-- Đang nạp danh sách đơn hàng chờ --</option>
+                        </select>
+                        <small style="color: var(--text-muted); font-size: 12px; margin-top: 5px; display: block;">
+                            Chỉ hiển thị các đơn hàng chưa có chuyến hoặc đang chờ vận chuyển.
+                        </small>
+                    </div>
+
+                    <!-- Chọn tài xế -->
+                    <div class="form-group">
+                        <label class="form-label">Chỉ định tài xế phụ trách</label>
+                        <select id="selectDriverToAssign" class="form-control">
+                            <option value="">-- Chọn tài xế (hoặc để trống gán sau) --</option>
+                        </select>
+                    </div>
+
+                    <!-- Chọn tuyến đường -->
+                    <div class="form-group">
+                        <label class="form-label">Tuyến đường vận chuyển</label>
+                        <select id="selectRouteToAssign" class="form-control">
+                            <option value="">-- Chọn tuyến đường / lộ trình --</option>
+                        </select>
+                    </div>
+
+                    <!-- Điểm xuất phát -->
+                    <div class="form-group">
+                        <label class="form-label">Điểm lấy hàng / Kho xuất phát</label>
+                        <input type="text" id="inputInitialLocation" class="form-control" placeholder="Ví dụ: Kho Tổng Tân Bình, TP.HCM">
+                    </div>
+
+                    <!-- Ghi chú -->
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú điều phối</label>
+                        <textarea id="inputCreateNote" class="form-control" style="height: 60px !important;" placeholder="Ghi chú thêm cho tài xế..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-page" id="btnCancelCreateModal">Đóng</button>
+                    <button type="submit" class="btn-banner-action btn-banner-primary" id="btnSubmitCreateShipment" style="background: var(--primary); color: #ffffff; padding: 9px 20px;">
+                        <i class="fa-solid fa-check"></i> Xác Nhận Điều Phối
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         MODAL 2: CẬP NHẬT TRẠNG THÁI & VỊ TRÍ
+         ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalUpdateStatus">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-location-dot" style="color: #2563eb; margin-right: 8px;"></i> Cập Nhật Tiến Độ & Vị Trí</h3>
+                <button type="button" class="modal-close-btn" id="btnCloseStatusModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formUpdateStatus">
+                <input type="hidden" id="statusModalShipmentId">
+                <div class="modal-body">
+                    <div style="background: #f8fafc; padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px; border: 1px solid var(--border);">
+                        <div style="font-size: 13px; color: var(--text-muted);">Đang cập nhật chuyến:</div>
+                        <div style="font-size: 16px; font-weight: 800; color: var(--text-heading);" id="statusModalShipmentCode">#VC...</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái mới <span class="required">*</span></label>
+                        <select id="selectNewStatus" class="form-control" required>
+                            <option value="waiting">Chờ lấy hàng (Waiting)</option>
+                            <option value="in_transit">Đang vận chuyển trung chuyển (In Transit)</option>
+                            <option value="at_warehouse">Đã nhập kho bãi / bưu cục (At Warehouse)</option>
+                            <option value="delivering">Tài xế đang giao cho người nhận (Delivering)</option>
+                            <option value="completed">Giao hàng thành công (Completed)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Vị trí checkpoint hiện tại <span class="required">*</span></label>
+                        <input type="text" id="inputStatusLocation" class="form-control" required placeholder="Ví dụ: Bưu cục Cầu Giấy, Hà Nội">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ghi chú hành trình</label>
+                        <textarea id="inputStatusNote" class="form-control" style="height: 60px !important;" placeholder="Kiện hàng đang trung chuyển..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-page" id="btnCancelStatusModal">Hủy</button>
+                    <button type="submit" class="btn-banner-action btn-banner-primary" id="btnSubmitUpdateStatus" style="background: var(--primary); color: #ffffff; padding: 9px 20px;">
+                        <i class="fa-solid fa-check"></i> Lưu Cập Nhật
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/api/orderApi.js"></script>
+    <script src="/static/js/api/shippingApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/shipping.js"></script>
+</body>
+</html>

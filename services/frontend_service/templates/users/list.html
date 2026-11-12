@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Khách Hàng & Tài Xế - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/static/css/pages/orders.css">
+    <link rel="stylesheet" href="/static/css/pages/shipping.css">
+    <link rel="stylesheet" href="/static/css/pages/users.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ══════════════════════════════════════════════
+             1. SIDEBAR
+             ══════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    Logistics <span>Express</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/dashboard" class="nav-link">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Quản lý vận đơn</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/orders" class="nav-link">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Danh sách đơn hàng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/orders/create" class="nav-link">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>Tạo vận đơn mới</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Điều phối & Lộ trình</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/shipping" class="nav-link">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Quản lý vận chuyển</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tracking" class="nav-link">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Tra cứu lộ trình</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Đối tác & Hệ thống</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/users" class="nav-link active">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Khách hàng & Tài xế</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/profile" class="nav-link">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
+                    <div class="sidebar-user-details">
+                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Quản trị viên</div>
+                    </div>
+                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══════════════════════════════════════════════
+             2. MAIN WRAPPER
+             ══════════════════════════════════════════════ -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
+                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
+                    <span>/</span>
+                    <span style="color: var(--primary);">Khách hàng & Tài xế</span>
+                </div>
+
+                <div class="header-actions">
+                    <button id="btnOpenCreateCustomerModal" class="btn-banner-action btn-banner-primary" style="padding: 8px 16px; font-size: 13.5px; background: var(--primary); color: #ffffff;">
+                        <i class="fa-solid fa-user-plus"></i> + Thêm Khách Hàng
+                    </button>
+                    <button id="btnOpenCreateDriverModal" class="btn-banner-action" style="padding: 8px 16px; font-size: 13.5px; background: #0f172a; color: #ffffff;">
+                        <i class="fa-solid fa-id-card"></i> + Thêm Tài Xế
+                    </button>
+                </div>
+            </header>
+
+            <!-- Body -->
+            <main class="content-body">
+                <div class="order-list-header">
+                    <div>
+                        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-heading); margin-bottom: 4px;">
+                            👥 Quản Lý Khách Hàng & Đội Ngũ Tài Xế
+                        </h1>
+                        <p style="font-size: 14px; color: var(--text-muted);">
+                            Quản lý thông tin liên hệ, phương tiện giao nhận và lịch sử tạo đơn của các đối tác.
+                        </p>
+                    </div>
+
+                    <button id="btnRefreshUsers" class="btn-page" style="padding: 9px 16px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fa-solid fa-rotate"></i> Làm mới
+                    </button>
+                </div>
+
+                <!-- 4 KPI Stat Cards -->
+                <section class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tổng số đối tác</span>
+                            <div class="kpi-icon-box icon-blue">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statTotalUsers">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-circle-check"></i> Toàn hệ thống</span>
+                            <span class="trend-text">tài khoản</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Khách hàng tạo đơn</span>
+                            <div class="kpi-icon-box icon-purple">
+                                <i class="fa-solid fa-user-tag"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statTotalCustomers">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #7c3aed;"><i class="fa-solid fa-box"></i> Khách hàng</span>
+                            <span class="trend-text">thân thiết</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Đội ngũ tài xế</span>
+                            <div class="kpi-icon-box icon-orange">
+                                <i class="fa-solid fa-motorcycle"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statTotalDrivers">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up" style="color: #ea580c;"><i class="fa-solid fa-truck"></i> Vận tải viên</span>
+                            <span class="trend-text">đã xác minh</span>
+                        </div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tài xế sẵn sàng</span>
+                            <div class="kpi-icon-box icon-green">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value" id="statAvailableDrivers">0</div>
+                        <div class="kpi-trend">
+                            <span class="trend-up"><i class="fa-solid fa-bolt"></i> Có thể nhận</span>
+                            <span class="trend-text">chuyến ngay</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Navigation Tabs (Khách Hàng vs Tài Xế) -->
+                <div class="filter-tabs-bar">
+                    <button class="filter-tab-btn active" id="tabCustomersBtn">
+                        <i class="fa-solid fa-user-group"></i> Khách hàng thân thiết <span class="tab-badge" id="badgeCustomersCount">0</span>
+                    </button>
+                    <button class="filter-tab-btn" id="tabDriversBtn">
+                        <i class="fa-solid fa-id-card"></i> Đội ngũ tài xế giao nhận <span class="tab-badge" id="badgeDriversCount">0</span>
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="order-search-bar">
+                    <div class="order-search-input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="userSearchInput" placeholder="Tìm kiếm theo họ tên, số điện thoại, email, địa chỉ hoặc biển số xe...">
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════
+                     TAB 1: DANH SÁCH KHÁCH HÀNG
+                     ══════════════════════════════════════════════ -->
+                <div id="customersViewContainer" class="dashboard-panel" style="padding: 0; overflow: hidden;">
+                    <div style="overflow-x: auto;">
+                        <table class="custom-table" id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Khách hàng</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Email liên hệ</th>
+                                    <th>Địa chỉ mặc định</th>
+                                    <th>Số đơn đã tạo</th>
+                                    <th style="text-align: right;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--primary);"></i>
+                                        <div style="margin-top: 10px;">Đang tải danh sách khách hàng...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════
+                     TAB 2: DANH SÁCH TÀI XẾ
+                     ══════════════════════════════════════════════ -->
+                <div id="driversViewContainer" class="dashboard-panel" style="padding: 0; overflow: hidden; display: none;">
+                    <div style="overflow-x: auto;">
+                        <table class="custom-table" id="driversTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tài xế</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Phương tiện & Biển số</th>
+                                    <th>Trạng thái nhận chuyến</th>
+                                    <th>Chuyến phụ trách</th>
+                                    <th style="text-align: right;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="driversTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                        <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--primary);"></i>
+                                        <div style="margin-top: 10px;">Đang tải danh sách tài xế...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container" id="paginationContainer" style="margin-top: 20px;">
+                    <div class="pagination-info" id="paginationInfo">
+                        Hiển thị 0 mục
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="btn-page" id="btnPrevPage" disabled>
+                            <i class="fa-solid fa-chevron-left"></i> Trước
+                        </button>
+                        <span id="currentPageBadge" style="padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--text-heading);">
+                            Trang 1
+                        </span>
+                        <button class="btn-page" id="btnNextPage" disabled>
+                            Sau <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         MODAL 1: THÊM / SỬA KHÁCH HÀNG
+         ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalCustomer">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalCustomerTitle"><i class="fa-solid fa-user-plus" style="color: var(--primary); margin-right: 8px;"></i> Thêm Khách Hàng Mới</h3>
+                <button type="button" class="modal-close-btn" id="btnCloseCustomerModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formCustomer">
+                <input type="hidden" id="customerEditId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Họ và tên khách hàng <span class="required">*</span></label>
+                        <input type="text" id="custFullName" class="form-control" required placeholder="Ví dụ: Nguyễn Văn An">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại liên hệ <span class="required">*</span></label>
+                        <input type="tel" id="custPhone" class="form-control" required placeholder="Ví dụ: 0912345678">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Địa chỉ mặc định</label>
+                        <input type="text" id="custAddress" class="form-control" placeholder="Ví dụ: 123 Nguyễn Trãi, Q.1, TP.HCM">
+                    </div>
+
+                    <div id="custAccountFields">
+                        <div class="form-group">
+                            <label class="form-label">Email tài khoản</label>
+                            <input type="email" id="custEmail" class="form-control" placeholder="nguyenvanan@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input type="text" id="custUsername" class="form-control" placeholder="an_nguyen (tự tạo nếu để trống)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-page" id="btnCancelCustomerModal">Hủy</button>
+                    <button type="submit" class="btn-banner-action btn-banner-primary" id="btnSubmitCustomer" style="background: var(--primary); color: #ffffff; padding: 9px 20px;">
+                        <i class="fa-solid fa-check"></i> Lưu Thông Tin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         MODAL 2: THÊM / SỬA TÀI XẾ
+         ══════════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modalDriver">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modalDriverTitle"><i class="fa-solid fa-id-card" style="color: #7c3aed; margin-right: 8px;"></i> Thêm Tài Xế Mới</h3>
+                <button type="button" class="modal-close-btn" id="btnCloseDriverModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formDriver">
+                <input type="hidden" id="driverEditId">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Họ và tên tài xế <span class="required">*</span></label>
+                        <input type="text" id="driverFullName" class="form-control" required placeholder="Ví dụ: Trần Văn Bình">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Số điện thoại <span class="required">*</span></label>
+                        <input type="tel" id="driverPhone" class="form-control" required placeholder="Ví dụ: 0987654321">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-group">
+                            <label class="form-label">Loại phương tiện</label>
+                            <select id="driverVehicleType" class="form-control">
+                                <option value="Xe máy chở hàng">Xe máy chở hàng</option>
+                                <option value="Xe bán tải">Xe bán tải</option>
+                                <option value="Xe tải 1.5 tấn">Xe tải 1.5 tấn</option>
+                                <option value="Xe tải 2.5 tấn">Xe tải 2.5 tấn</option>
+                                <option value="Xe tải 5 tấn">Xe tải 5 tấn</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Biển số xe</label>
+                            <input type="text" id="driverLicensePlate" class="form-control" placeholder="Ví dụ: 29C-123.45">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái nhận chuyến</label>
+                        <select id="driverIsAvailable" class="form-control">
+                            <option value="true">Sẵn sàng nhận chuyến</option>
+                            <option value="false">Tạm bận / Không khả dụng</option>
+                        </select>
+                    </div>
+
+                    <div id="driverAccountFields">
+                        <div class="form-group">
+                            <label class="form-label">Email tài khoản</label>
+                            <input type="email" id="driverEmail" class="form-control" placeholder="driver@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Tên đăng nhập</label>
+                            <input type="text" id="driverUsername" class="form-control" placeholder="driver_binh (tự tạo nếu để trống)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-page" id="btnCancelDriverModal">Hủy</button>
+                    <button type="submit" class="btn-banner-action btn-banner-primary" id="btnSubmitDriver" style="background: var(--primary); color: #ffffff; padding: 9px 20px;">
+                        <i class="fa-solid fa-check"></i> Lưu Tài Xế
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/api/userApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/users.js"></script>
+</body>
+</html>

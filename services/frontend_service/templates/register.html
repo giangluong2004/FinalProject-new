@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký tài khoản - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/auth.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="auth-page">
+        <!-- CỘT TRÁI: SHOWCASE THƯƠNG HIỆU LOGISTICS -->
+        <div class="auth-hero-side">
+            <div class="hero-brand">
+                <div class="hero-brand-logo">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <span>Logistics Express</span>
+            </div>
+
+            <div class="hero-main-content">
+                <div class="hero-tag">
+                    <i class="fa-solid fa-users"></i> Tham gia cộng đồng Logistics
+                </div>
+                <h1 class="hero-title">
+                    Gia Nhập Mạng Lưới<br>
+                    <span>Vận Chuyển Hàng Đầu</span>
+                </h1>
+                <p class="hero-description">
+                    Tạo tài khoản chỉ trong 30 giây để bắt đầu tạo đơn hàng không giới hạn hoặc trở thành đối tác tài xế gia tăng thu nhập vượt trội.
+                </p>
+
+                <div class="hero-features">
+                    <div class="hero-feature-item">
+                        <div class="feature-check-icon"><i class="fa-solid fa-box"></i></div>
+                        <div class="feature-text">
+                            <h4>Dành cho Chủ hàng / Khách hàng</h4>
+                            <p>Tạo vận đơn nhanh chóng, bảng cước minh bạch và báo cáo đơn tự động.</p>
+                        </div>
+                    </div>
+                    <div class="hero-feature-item">
+                        <div class="feature-check-icon"><i class="fa-solid fa-truck"></i></div>
+                        <div class="feature-text">
+                            <h4>Dành cho Tài xế vận chuyển</h4>
+                            <p>Nhận chuyến thông minh, kiểm soát lộ trình giao hàng và nhận thù lao nhanh chóng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial Pill -->
+                <div class="hero-floating-card">
+                    <div class="floating-card-left">
+                        <div class="floating-icon-box" style="background: #10b981;">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div class="floating-info">
+                            <h5>"Hệ thống vận hành cực kỳ chuẩn xác"</h5>
+                            <p>Anh Hoàng Nam - Chủ chuỗi bán lẻ 3 miền</p>
+                        </div>
+                    </div>
+                    <span class="floating-badge" style="background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd;">
+                        Đánh giá 5.0 ★
+                    </span>
+                </div>
+            </div>
+
+            <div class="hero-footer-note">
+                © 2026 Logistics Express Inc. Nền tảng điều phối vận tải toàn diện.
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: FORM ĐĂNG KÝ -->
+        <div class="auth-form-side">
+            <div class="auth-form-container wide-container">
+                <a href="/" class="back-home-link">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ
+                </a>
+
+                <div class="form-header">
+                    <h2 class="form-title">Đăng ký tài khoản</h2>
+                    <p class="form-subtitle">Điền thông tin để tạo tài khoản mới</p>
+                </div>
+
+                <!-- Tab Switcher -->
+                <div class="auth-tab-switch">
+                    <a href="/login" class="auth-tab-btn">Đăng nhập</a>
+                    <a href="/register" class="auth-tab-btn active">Đăng ký mới</a>
+                </div>
+
+                <div id="registerAlert" style="display: none; padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; font-size: 13.5px; background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca;"></div>
+
+                <form id="registerForm" novalidate>
+                    <!-- Chọn vai trò -->
+                    <div class="form-field">
+                        <label class="field-label">
+                            <span>Bạn tham gia với tư cách nào?</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="role-cards-grid">
+                            <label class="role-card-option selected" id="cardRoleCustomer">
+                                <input type="radio" name="roleRadio" value="customer" checked>
+                                <span class="role-icon">📦</span>
+                                <div>
+                                    <div class="role-text-title">Khách hàng</div>
+                                    <div class="role-text-desc">Tạo & quản lý đơn gửi hàng</div>
+                                </div>
+                            </label>
+
+                            <label class="role-card-option" id="cardRoleDriver">
+                                <input type="radio" name="roleRadio" value="driver">
+                                <span class="role-icon">🚚</span>
+                                <div>
+                                    <div class="role-text-title">Tài xế</div>
+                                    <div class="role-text-desc">Nhận chuyến & giao hàng</div>
+                                </div>
+                            </label>
+                        </div>
+                        <input type="hidden" id="role" value="customer">
+                    </div>
+
+                    <!-- Họ tên & Username -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-field">
+                            <label class="field-label" for="full_name">
+                                <span>Họ và tên</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="text" 
+                                    id="full_name" 
+                                    class="styled-input" 
+                                    placeholder="Nguyễn Văn A" 
+                                    required
+                                >
+                                <i class="fa-solid fa-id-card input-icon-prefix"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="field-label" for="username">
+                                <span>Tên đăng nhập</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="text" 
+                                    id="username" 
+                                    class="styled-input" 
+                                    placeholder="nguyenvana" 
+                                    autocomplete="username"
+                                    required
+                                >
+                                <i class="fa-solid fa-user input-icon-prefix"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email & Số điện thoại -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-field">
+                            <label class="field-label" for="email">
+                                <span>Địa chỉ Email</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="email" 
+                                    id="email" 
+                                    class="styled-input" 
+                                    placeholder="user@example.com" 
+                                    autocomplete="email"
+                                    required
+                                >
+                                <i class="fa-solid fa-envelope input-icon-prefix"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="field-label" for="phone">
+                                <span>Số điện thoại</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="tel" 
+                                    id="phone" 
+                                    class="styled-input" 
+                                    placeholder="0912345678" 
+                                    autocomplete="tel"
+                                    required
+                                >
+                                <i class="fa-solid fa-phone input-icon-prefix"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Địa chỉ liên hệ -->
+                    <div class="form-field">
+                        <label class="field-label" for="address">
+                            <span>Địa chỉ liên hệ</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="address" 
+                                class="styled-input" 
+                                placeholder="Số nhà, đường, quận/huyện, tỉnh thành..."
+                            >
+                            <i class="fa-solid fa-location-dot input-icon-prefix"></i>
+                        </div>
+                    </div>
+
+                    <!-- Mật khẩu & Nhập lại mật khẩu -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                        <div class="form-field">
+                            <label class="field-label" for="password">
+                                <span>Mật khẩu</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    class="styled-input" 
+                                    placeholder="Tối thiểu 6 ký tự" 
+                                    autocomplete="new-password"
+                                    required
+                                >
+                                <i class="fa-solid fa-lock input-icon-prefix"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label class="field-label" for="confirm_password">
+                                <span>Xác nhận mật khẩu</span>
+                                <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input 
+                                    type="password" 
+                                    id="confirm_password" 
+                                    class="styled-input" 
+                                    placeholder="Nhập lại mật khẩu" 
+                                    autocomplete="new-password"
+                                    required
+                                >
+                                <i class="fa-solid fa-shield input-icon-prefix"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="registerBtn" class="btn-submit-gradient">
+                        <span id="btnText">Hoàn tất đăng ký tài khoản <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i></span>
+                        <span id="btnSpinner" style="display: none;"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang khởi tạo...</span>
+                    </button>
+                </form>
+
+                <div class="form-footer-terms">
+                    Đã có tài khoản? <a href="/login">Đăng nhập ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/utils/validators.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/register.js"></script>
+    <script>
+        // Role selector cards switch
+        const cardCustomer = document.getElementById("cardRoleCustomer");
+        const cardDriver = document.getElementById("cardRoleDriver");
+        const roleHiddenInput = document.getElementById("role");
+
+        if (cardCustomer && cardDriver && roleHiddenInput) {
+            cardCustomer.addEventListener("click", () => {
+                cardCustomer.classList.add("selected");
+                cardDriver.classList.remove("selected");
+                roleHiddenInput.value = "customer";
+            });
+
+            cardDriver.addEventListener("click", () => {
+                cardDriver.classList.add("selected");
+                cardCustomer.classList.remove("selected");
+                roleHiddenInput.value = "driver";
+            });
+        }
+    </script>
+</body>
+</html>

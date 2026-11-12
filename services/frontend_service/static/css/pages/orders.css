@@ -1,0 +1,597 @@
+/* Orders Management Styles (Create, List, Detail) */
+
+/* ════════════════════════════════════════════════════════════════
+   0. CHUẨN HÓA INPUT & FORM LAYOUT ĐỒNG NHẤT (KHÔNG BỊ THỤT LỆCH)
+   ════════════════════════════════════════════════════════════════ */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-row-2:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-heading, #0f172a);
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.form-label .required {
+    color: var(--danger, #ef4444);
+    margin-left: 4px;
+    font-weight: 700;
+}
+
+.form-control, .styled-input {
+    width: 100% !important;
+    height: 44px !important;
+    padding: 10px 14px !important;
+    background-color: #f8fafc !important;
+    border: 1.5px solid var(--border, #cbd5e1) !important;
+    border-radius: var(--radius-md, 10px) !important;
+    font-size: 14px !important;
+    color: var(--text-heading, #0f172a) !important;
+    box-sizing: border-box !important;
+    transition: var(--transition);
+    display: block !important;
+    margin: 0 !important;
+}
+
+.form-control:focus, .styled-input:focus {
+    background-color: #ffffff !important;
+    border-color: var(--primary, #2563eb) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    outline: none !important;
+}
+
+.form-control:read-only, .styled-input:read-only {
+    background-color: #f1f5f9 !important;
+    color: var(--text-muted, #64748b) !important;
+    border-color: #e2e8f0 !important;
+    cursor: not-allowed;
+}
+
+.form-control::placeholder, .styled-input::placeholder {
+    color: #94a3b8;
+    font-size: 13.5px;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   1. CREATE ORDER STYLES
+   ════════════════════════════════════════════════════════════════ */
+.order-create-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.order-form-panel {
+    background: #ffffff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow-sm);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.order-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--border-light, #f1f5f9);
+}
+
+.order-panel-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.order-panel-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-heading, #0f172a);
+}
+
+.order-panel-desc {
+    font-size: 12.5px;
+    color: var(--text-muted, #64748b);
+}
+
+/* Shipping Service Selector Radio Cards */
+.shipping-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.shipping-type-card {
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-md, 10px);
+    padding: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #f8fafc;
+    box-sizing: border-box;
+}
+
+.shipping-type-card:hover {
+    border-color: #94a3b8;
+    background: #ffffff;
+}
+
+.shipping-type-card.selected {
+    border-color: var(--primary, #2563eb);
+    background: var(--primary-subtle, #eff6ff);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.shipping-type-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+}
+
+.shipping-type-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-heading, #0f172a);
+    margin-bottom: 2px;
+}
+
+.shipping-type-fee {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary, #2563eb);
+    margin-bottom: 4px;
+}
+
+.shipping-type-desc {
+    font-size: 12px;
+    color: var(--text-muted, #64748b);
+    line-height: 1.4;
+}
+
+/* Dynamic Item Entry Rows - Thẳng hàng tuyệt đối */
+.items-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.items-table-header {
+    display: grid;
+    grid-template-columns: 2.5fr 1fr 1.2fr 44px;
+    gap: 12px;
+    padding: 0 14px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.item-entry-row {
+    background: #f8fafc;
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-md, 10px);
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 2.5fr 1fr 1.2fr 44px;
+    gap: 12px;
+    align-items: center;
+    transition: var(--transition);
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.item-entry-row:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+
+.item-entry-row input {
+    height: 40px !important;
+    margin: 0 !important;
+}
+
+.btn-remove-item {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #ef4444;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 15px;
+}
+
+.btn-remove-item:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
+.btn-add-item-dashed {
+    width: 100%;
+    height: 44px;
+    background: transparent;
+    border: 1.5px dashed var(--border, #cbd5e1);
+    border-radius: var(--radius-md, 10px);
+    color: var(--primary, #2563eb);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: var(--transition);
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+
+.btn-add-item-dashed:hover {
+    border-color: var(--primary, #2563eb);
+    background: var(--primary-subtle, #eff6ff);
+}
+
+/* Sticky Receipt / Fee Calculation Card */
+.order-summary-card {
+    background: #ffffff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow-md);
+    padding: 24px;
+    position: sticky;
+    top: 90px;
+    box-sizing: border-box;
+}
+
+.summary-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-heading, #0f172a);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1.5px solid var(--border-light, #f1f5f9);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: var(--text-body, #334155);
+}
+
+.summary-row.total-row {
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--border, #e2e8f0);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-heading, #0f172a);
+}
+
+.summary-total-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary, #2563eb);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   2. ORDER LIST STYLES (FILTER TABS & TABLE)
+   ════════════════════════════════════════════════════════════════ */
+.order-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.filter-tabs-bar {
+    display: flex;
+    gap: 8px;
+    background: #ffffff;
+    padding: 6px;
+    border-radius: var(--radius-md, 10px);
+    border: 1px solid var(--border, #e2e8f0);
+    margin-bottom: 20px;
+    overflow-x: auto;
+}
+
+.filter-tab-btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm, 6px);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted, #64748b);
+    background: transparent;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.filter-tab-btn:hover {
+    color: var(--text-heading, #0f172a);
+    background: #f1f5f9;
+}
+
+.filter-tab-btn.active {
+    background: var(--primary, #2563eb);
+    color: #ffffff;
+}
+
+.tab-badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.08);
+}
+
+.filter-tab-btn.active .tab-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.order-search-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.order-search-input-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.order-search-input-box i {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+}
+
+.order-search-input-box input {
+    width: 100%;
+    padding: 10px 14px 10px 40px;
+    background: #ffffff;
+    border: 1.5px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-md, 10px);
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.order-search-input-box input:focus {
+    border-color: var(--primary, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    outline: none;
+}
+
+/* Pagination */
+.pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border, #e2e8f0);
+    background: #ffffff;
+    border-bottom-left-radius: var(--radius-lg, 16px);
+    border-bottom-right-radius: var(--radius-lg, 16px);
+}
+
+.pagination-info {
+    font-size: 13.5px;
+    color: var(--text-muted, #64748b);
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-page {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-sm, 6px);
+    background: #ffffff;
+    color: var(--text-body, #334155);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-page:hover:not(:disabled) {
+    border-color: var(--primary, #2563eb);
+    color: var(--primary, #2563eb);
+}
+
+.btn-page:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   3. ORDER DETAIL & PROGRESS STEPPER STYLES
+   ════════════════════════════════════════════════════════════════ */
+.detail-header-card {
+    background: #ffffff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-lg, 16px);
+    padding: 24px 28px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+}
+
+.detail-code-badge {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text-heading, #0f172a);
+    letter-spacing: -0.5px;
+}
+
+/* Status Stepper Progress Bar */
+.stepper-card {
+    background: #ffffff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-lg, 16px);
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.stepper-wrapper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+}
+
+.stepper-progress-line {
+    position: absolute;
+    top: 22px;
+    left: 40px;
+    right: 40px;
+    height: 4px;
+    background: #e2e8f0;
+    z-index: 1;
+}
+
+.stepper-progress-active {
+    height: 100%;
+    background: var(--primary, #2563eb);
+    transition: width 0.4s ease;
+}
+
+.step-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+}
+
+.step-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #cbd5e1;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    transition: var(--transition);
+}
+
+.step-node.completed .step-icon-circle {
+    background: var(--primary, #2563eb);
+    border-color: var(--primary, #2563eb);
+    color: #ffffff;
+}
+
+.step-node.active .step-icon-circle {
+    border-color: var(--primary, #2563eb);
+    color: var(--primary, #2563eb);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+.step-node.cancelled .step-icon-circle {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.step-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted, #64748b);
+    text-align: center;
+}
+
+.step-node.completed .step-label,
+.step-node.active .step-label {
+    color: var(--text-heading, #0f172a);
+}
+
+.step-time {
+    font-size: 11px;
+    color: var(--text-muted, #64748b);
+}
+
+@media (max-width: 992px) {
+    .order-create-grid {
+        grid-template-columns: 1fr;
+    }
+    .order-summary-card {
+        position: static;
+    }
+    .items-table-header {
+        display: none;
+    }
+    .item-entry-row {
+        grid-template-columns: 1fr;
+    }
+}

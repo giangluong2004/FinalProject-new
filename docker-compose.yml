@@ -1,0 +1,163 @@
+services:
+  # ── 1. Database (MySQL 8.0) ──
+  db:
+    image: mysql:8.0
+    container_name: shipping_mysql
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: shipping_db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: 123456
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - shipping_network
+
+  # ── 2. Auth Service (:8001) ──
+  auth_service:
+    build:
+      context: .
+      dockerfile: services/auth_service/Dockerfile
+    container_name: auth_service
+    restart: always
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+    command: uvicorn services.auth_service.main:app --host 0.0.0.0 --port 8001 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+      - SECRET_KEY=your-secret-key-change-in-production
+      - ALGORITHM=HS256
+    depends_on:
+      - db
+    networks:
+      - shipping_network
+
+  # ── 3. User Service (:8002) ──
+  user_service:
+    build:
+      context: .
+      dockerfile: services/user_service/Dockerfile
+    container_name: user_service
+    restart: always
+    ports:
+      - "8002:8002"
+    volumes:
+      - .:/app
+    command: uvicorn services.user_service.main:app --host 0.0.0.0 --port 8002 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+    depends_on:
+      - db
+    networks:
+      - shipping_network
+
+  # ── 4. Order Service (:8003) ──
+  order_service:
+    build:
+      context: .
+      dockerfile: services/order_service/Dockerfile
+    container_name: order_service
+    restart: always
+    ports:
+      - "8003:8003"
+    volumes:
+      - .:/app
+    command: uvicorn services.order_service.main:app --host 0.0.0.0 --port 8003 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+    depends_on:
+      - db
+    networks:
+      - shipping_network
+
+  # ── 5. Shipping Service (:8004) ──
+  shipping_service:
+    build:
+      context: .
+      dockerfile: services/shipping_service/Dockerfile
+    container_name: shipping_service
+    restart: always
+    ports:
+      - "8004:8004"
+    volumes:
+      - .:/app
+    command: uvicorn services.shipping_service.main:app --host 0.0.0.0 --port 8004 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+    depends_on:
+      - db
+    networks:
+      - shipping_network
+
+  # ── 6. Notification Service (:8005) ──
+  notification_service:
+    build:
+      context: .
+      dockerfile: services/notification_service/Dockerfile
+    container_name: notification_service
+    restart: always
+    ports:
+      - "8005:8005"
+    volumes:
+      - .:/app
+    command: uvicorn services.notification_service.main:app --host 0.0.0.0 --port 8005 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+    depends_on:
+      - db
+    networks:
+      - shipping_network
+
+  # ── 7. API Gateway (:8000) ──
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    container_name: api_gateway
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    command: uvicorn gateway.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - AUTH_SERVICE_URL=http://auth_service:8001
+      - USER_SERVICE_URL=http://user_service:8002
+      - ORDER_SERVICE_URL=http://order_service:8003
+      - SHIPPING_SERVICE_URL=http://shipping_service:8004
+      - NOTIFICATION_SERVICE_URL=http://notification_service:8005
+    depends_on:
+      - auth_service
+      - user_service
+      - order_service
+      - shipping_service
+      - notification_service
+    networks:
+      - shipping_network
+
+  # ── 8. Frontend Service (:8080) ──
+  frontend_service:
+    build:
+      context: .
+      dockerfile: services/frontend_service/Dockerfile
+    container_name: frontend_service
+    restart: always
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    command: uvicorn services.frontend_service.main:app --host 0.0.0.0 --port 8080 --reload
+    networks:
+      - shipping_network
+
+volumes:
+  mysql_data:
+
+networks:
+  shipping_network:
+    driver: bridge

@@ -1,0 +1,143 @@
+/* Navigation Bar Component */
+
+.navbar {
+    background-color: var(--white, #ffffff);
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary, #2563eb);
+    text-decoration: none;
+}
+
+.navbar-brand:hover {
+    color: var(--primary-dark, #1d4ed8);
+}
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar-item a {
+    color: var(--text, #1e293b);
+    font-size: 14.5px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: var(--radius, 6px);
+    transition: all 0.2s;
+}
+
+.navbar-item a:hover {
+    color: var(--primary, #2563eb);
+    background-color: #f1f5f9;
+}
+
+.navbar-auth {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text, #1e293b);
+    font-weight: 500;
+}
+
+.role-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.role-tag-customer {
+    background-color: #e0f2fe;
+    color: #0369a1;
+}
+
+.role-tag-driver {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.role-tag-admin {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.btn-nav {
+    padding: 7px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: var(--radius, 6px);
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-nav-outline {
+    border: 1px solid var(--border, #cbd5e1);
+    background: transparent;
+    color: var(--text, #1e293b);
+}
+
+.btn-nav-outline:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+}
+
+.btn-nav-primary {
+    background-color: var(--primary, #2563eb);
+    color: var(--white, #ffffff);
+    border: none;
+}
+
+.btn-nav-primary:hover {
+    background-color: var(--primary-dark, #1d4ed8);
+}
+
+.btn-nav-danger {
+    background-color: transparent;
+    color: var(--danger, #dc2626);
+    border: 1px solid #fecaca;
+}
+
+.btn-nav-danger:hover {
+    background-color: #fef2f2;
+}
+
+@media (max-width: 768px) {
+    .navbar-menu {
+        display: none;
+    }
+}

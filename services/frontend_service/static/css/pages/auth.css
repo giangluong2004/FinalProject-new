@@ -1,0 +1,476 @@
+/* Modern Split-Screen Authentication Styles */
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    background-color: var(--white);
+    overflow-x: hidden;
+}
+
+/* ── CỘT TRÁI: HERO / SHOWCASE ── */
+.auth-hero-side {
+    flex: 1.1;
+    background: linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #1e3a8a 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 60px 60px 40px;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+/* Hiệu ứng đốm sáng blur nền */
+.auth-hero-side::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, rgba(99, 102, 241, 0.1) 50%, transparent 70%);
+    top: -150px;
+    left: -150px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.auth-hero-side::after {
+    content: '';
+    position: absolute;
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 60%);
+    bottom: -100px;
+    right: -100px;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+    z-index: 2;
+}
+
+.hero-brand-logo {
+    width: 42px;
+    height: 42px;
+    background: var(--primary-gradient);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+}
+
+.hero-main-content {
+    max-width: 520px;
+    z-index: 2;
+    margin: 40px 0;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-bottom: 20px;
+}
+
+.hero-title {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 16px;
+    color: #ffffff;
+}
+
+.hero-title span {
+    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-description {
+    font-size: 16px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+/* Feature checklist */
+.hero-features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 36px;
+}
+
+.hero-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.feature-check-icon {
+    width: 24px;
+    height: 24px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.feature-text h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 2px;
+}
+
+.feature-text p {
+    font-size: 13.5px;
+    color: #94a3b8;
+}
+
+/* Floating Card Preview */
+.hero-floating-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-lg);
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.floating-card-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.floating-icon-box {
+    width: 44px;
+    height: 44px;
+    background: var(--primary);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.floating-info h5 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 3px;
+}
+
+.floating-info p {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.floating-badge {
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hero-footer-note {
+    font-size: 13px;
+    color: #64748b;
+    z-index: 2;
+}
+
+/* ── CỘT PHẢI: FORM CHÍNH ── */
+.auth-form-side {
+    flex: 0.9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    background-color: var(--white);
+    position: relative;
+    overflow-y: auto;
+}
+
+.auth-form-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-form-container.wide-container {
+    max-width: 520px;
+}
+
+.form-header {
+    margin-bottom: 28px;
+}
+
+.back-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.back-home-link:hover {
+    color: var(--primary);
+}
+
+.form-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-heading);
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+}
+
+.form-subtitle {
+    font-size: 14.5px;
+    color: var(--text-muted);
+}
+
+/* Tab Switcher (Đăng nhập / Đăng ký) */
+.auth-tab-switch {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: var(--radius-md);
+    padding: 4px;
+    margin-bottom: 24px;
+}
+
+.auth-tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.auth-tab-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* Input Fields with Icons */
+.form-field {
+    margin-bottom: 18px;
+}
+
+.field-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-body);
+    margin-bottom: 6px;
+}
+
+.field-label .required {
+    color: var(--danger);
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon-prefix {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    font-size: 16px;
+    pointer-events: none;
+    transition: var(--transition);
+}
+
+.styled-input {
+    width: 100%;
+    padding: 12px 14px 12px 42px;
+    font-size: 14.5px;
+    color: var(--text-heading);
+    background-color: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.styled-input:focus {
+    background-color: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+.styled-input:focus ~ .input-icon-prefix {
+    color: var(--primary);
+}
+
+.styled-input::placeholder {
+    color: #94a3b8;
+    font-size: 13.5px;
+}
+
+/* Nút toggle hiện/ẩn mật khẩu */
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 6px;
+    font-size: 16px;
+    border-radius: 4px;
+    transition: var(--transition);
+}
+
+.password-toggle-btn:hover {
+    color: var(--text-body);
+}
+
+/* Role Selector Cards (Dành cho trang Đăng ký) */
+.role-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.role-card-option {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    position: relative;
+}
+
+.role-card-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.role-card-option:hover {
+    border-color: #94a3b8;
+    background: #ffffff;
+}
+
+.role-card-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-subtle);
+}
+
+.role-icon {
+    font-size: 22px;
+}
+
+.role-text-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-heading);
+}
+
+.role-text-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* Submit Button */
+.btn-submit-gradient {
+    width: 100%;
+    padding: 13px 20px;
+    background: var(--primary-gradient);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 10px;
+}
+
+.btn-submit-gradient:hover:not(:disabled) {
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    transform: translateY(-1px);
+}
+
+.btn-submit-gradient:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn-submit-gradient:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.form-footer-terms {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.form-footer-terms a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .auth-hero-side {
+        display: none;
+    }
+    .auth-form-side {
+        flex: 1;
+        padding: 40px 24px;
+    }
+}
+

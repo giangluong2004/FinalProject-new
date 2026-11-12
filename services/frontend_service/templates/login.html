@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/auth.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="auth-page">
+        <!-- CỘT TRÁI: SHOWCASE THƯƠNG HIỆU LOGISTICS -->
+        <div class="auth-hero-side">
+            <div class="hero-brand">
+                <div class="hero-brand-logo">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <span>Logistics Express</span>
+            </div>
+
+            <div class="hero-main-content">
+                <div class="hero-tag">
+                    <i class="fa-solid fa-shield-halved"></i> Nền Tảng Vận Tải 4.0
+                </div>
+                <h1 class="hero-title">
+                    Vận Chuyển Thông Minh,<br>
+                    <span>Giao Nhận Chuẩn Xác</span>
+                </h1>
+                <p class="hero-description">
+                    Giải pháp Microservices kết nối hàng nghìn chủ hàng và tài xế toàn quốc, tối ưu lộ trình và quản lý dòng vận đơn thời gian thực.
+                </p>
+
+                <div class="hero-features">
+                    <div class="hero-feature-item">
+                        <div class="feature-check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="feature-text">
+                            <h4>Định vị bưu kiện theo thời gian thực</h4>
+                            <p>Cập nhật vị trí và mốc thời gian giao nhận từng giây.</p>
+                        </div>
+                    </div>
+                    <div class="hero-feature-item">
+                        <div class="feature-check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="feature-text">
+                            <h4>Điều phối tài xế thông minh</h4>
+                            <p>Tự động phân bổ tuyến đường nhanh và tiết kiệm nhiên liệu.</p>
+                        </div>
+                    </div>
+                    <div class="hero-feature-item">
+                        <div class="feature-check-icon"><i class="fa-solid fa-check"></i></div>
+                        <div class="feature-text">
+                            <h4>Bảo đảm an toàn hàng hóa 100%</h4>
+                            <p>Quy trình xác nhận mã OTP và biên bản bàn giao điện tử.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Showcase Card -->
+                <div class="hero-floating-card">
+                    <div class="floating-card-left">
+                        <div class="floating-icon-box">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <div class="floating-info">
+                            <h5>Mã vận đơn #VD20268899</h5>
+                            <p>Tài xế: Nguyễn Hữu Đức (4.9 ⭐)</p>
+                        </div>
+                    </div>
+                    <span class="floating-badge">
+                        <i class="fa-solid fa-truck-ramp-box"></i> Đang giao hàng
+                    </span>
+                </div>
+            </div>
+
+            <div class="hero-footer-note">
+                © 2026 Logistics Express Inc. Hệ thống Quản lý Vận đơn & Vận chuyển Độc quyền.
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: FORM ĐĂNG NHẬP -->
+        <div class="auth-form-side">
+            <div class="auth-form-container">
+                <a href="/" class="back-home-link">
+                    <i class="fa-solid fa-arrow-left"></i> Quay lại trang chủ
+                </a>
+
+                <div class="form-header">
+                    <h2 class="form-title">Đăng nhập</h2>
+                    <p class="form-subtitle">Chào mừng bạn quay lại hệ thống điều phối logistics</p>
+                </div>
+
+                <!-- Tab Switcher -->
+                <div class="auth-tab-switch">
+                    <a href="/login" class="auth-tab-btn active">Đăng nhập</a>
+                    <a href="/register" class="auth-tab-btn">Đăng ký mới</a>
+                </div>
+
+                <div id="loginAlert" style="display: none; padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; font-size: 13.5px; background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca;"></div>
+
+                <form id="loginForm" novalidate>
+                    <div class="form-field">
+                        <label class="field-label" for="username">
+                            <span>Tên đăng nhập hoặc Email</span>
+                            <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                id="username" 
+                                class="styled-input" 
+                                placeholder="nguyenvana hoặc email@example.com" 
+                                autocomplete="username"
+                                required
+                            >
+                            <i class="fa-solid fa-user input-icon-prefix"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <div class="field-label">
+                            <label for="password">Mật khẩu <span class="required">*</span></label>
+                        </div>
+                        <div class="input-wrapper">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                class="styled-input" 
+                                placeholder="••••••••" 
+                                autocomplete="current-password"
+                                required
+                            >
+                            <i class="fa-solid fa-lock input-icon-prefix"></i>
+                            <button type="button" class="password-toggle-btn" id="togglePasswordBtn" aria-label="Hiện mật khẩu">
+                                <i class="fa-regular fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; font-size: 13px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-body);">
+                            <input type="checkbox" id="rememberMe" style="accent-color: var(--primary); width: 16px; height: 16px; margin: 0;">
+                            <span>Ghi nhớ tài khoản</span>
+                        </label>
+                        <a href="#" style="color: var(--primary); font-weight: 500;" onclick="showToast('Vui lòng liên hệ quản trị viên để cấp lại mật khẩu', 'info'); return false;">Quên mật khẩu?</a>
+                    </div>
+
+                    <button type="submit" id="loginBtn" class="btn-submit-gradient">
+                        <span id="btnText">Đăng nhập vào hệ thống <i class="fa-solid fa-arrow-right" style="margin-left: 6px;"></i></span>
+                        <span id="btnSpinner" style="display: none;"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang xử lý...</span>
+                    </button>
+                </form>
+
+                <div class="form-footer-terms">
+                    Bằng việc đăng nhập, bạn đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a> của Logistics Express.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/login.js"></script>
+    <script>
+        // Toggle password view
+        const toggleBtn = document.getElementById("togglePasswordBtn");
+        const passwordInput = document.getElementById("password");
+        const toggleIcon = document.getElementById("toggleIcon");
+        if (toggleBtn && passwordInput && toggleIcon) {
+            toggleBtn.addEventListener("click", () => {
+                const isPassword = passwordInput.type === "password";
+                passwordInput.type = isPassword ? "text" : "password";
+                toggleIcon.className = isPassword ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ Tài Khoản - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS Stylesheets -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/static/css/pages/orders.css">
+    <link rel="stylesheet" href="/static/css/pages/shipping.css">
+    <link rel="stylesheet" href="/static/css/pages/users.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ══════════════════════════════════════════════
+             1. SIDEBAR
+             ══════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    Logistics <span>Express</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/dashboard" class="nav-link">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Quản lý vận đơn</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/orders" class="nav-link">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Danh sách đơn hàng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/orders/create" class="nav-link">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>Tạo vận đơn mới</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Điều phối & Lộ trình</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/shipping" class="nav-link">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Quản lý vận chuyển</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tracking" class="nav-link">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Tra cứu lộ trình</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Đối tác & Hệ thống</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/users" class="nav-link">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Khách hàng & Tài xế</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/profile" class="nav-link active">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
+                    <div class="sidebar-user-details">
+                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Người dùng</div>
+                    </div>
+                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══════════════════════════════════════════════
+             2. MAIN WRAPPER
+             ══════════════════════════════════════════════ -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
+                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
+                    <span>/</span>
+                    <span style="color: var(--primary);">Hồ sơ tài khoản</span>
+                </div>
+
+                <div class="header-actions">
+                    <a href="/dashboard" class="panel-action-btn">
+                        <i class="fa-solid fa-chart-pie"></i> Xem thống kê Dashboard
+                    </a>
+                </div>
+            </header>
+
+            <!-- Body -->
+            <main class="content-body">
+                <!-- Profile Header Banner -->
+                <div class="profile-header-card">
+                    <div style="display: flex; align-items: center; gap: 20px;">
+                        <div class="profile-avatar-large" id="profileHeaderAvatar">U</div>
+                        <div>
+                            <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin-bottom: 4px;" id="profileHeaderName">
+                                Đang tải thông tin...
+                            </h2>
+                            <div style="font-size: 14px; color: #bfdbfe;" id="profileHeaderSub">
+                                @username • email@example.com
+                            </div>
+                            <div class="profile-role-pill" id="profileHeaderRole">
+                                <i class="fa-solid fa-shield-halved"></i> Khách hàng
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="logout()" class="btn-page" style="background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.3); color: #ffffff; padding: 9px 18px;">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng Xuất
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2-Column Responsive Forms Grid -->
+                <div class="profile-grid-2col">
+                    <!-- ── CỘT 1: FORM CẬP NHẬT THÔNG TIN CÁ NHÂN ── -->
+                    <div class="order-form-panel" style="margin-bottom: 0;">
+                        <div class="order-panel-header">
+                            <div class="order-panel-icon" style="background: #eff6ff; color: #2563eb;">
+                                <i class="fa-solid fa-user-pen"></i>
+                            </div>
+                            <div class="order-panel-title">Cập Nhật Thông Tin Cá Nhân</div>
+                        </div>
+
+                        <form id="formUpdateProfile">
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label class="form-label">Tên đăng nhập (Username)</label>
+                                    <input type="text" id="profUsername" class="form-control" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Vai trò tài khoản</label>
+                                    <input type="text" id="profRole" class="form-control" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Họ và tên hiển thị <span class="required">*</span></label>
+                                <input type="text" id="profFullName" class="form-control" required placeholder="Họ và tên của bạn">
+                            </div>
+
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label class="form-label">Địa chỉ Email <span class="required">*</span></label>
+                                    <input type="email" id="profEmail" class="form-control" required placeholder="your-email@example.com">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Số điện thoại liên hệ</label>
+                                    <input type="tel" id="profPhone" class="form-control" placeholder="09xxxxxxxx">
+                                </div>
+                            </div>
+
+                            <!-- Địa chỉ (cho Customer / Admin) -->
+                            <div class="form-group" id="profAddressContainer">
+                                <label class="form-label">Địa chỉ mặc định (Lấy/Giao hàng)</label>
+                                <input type="text" id="profAddress" class="form-control" placeholder="Địa chỉ thường dùng của bạn...">
+                            </div>
+
+                            <!-- Thông tin phương tiện (dành riêng cho Tài xế) -->
+                            <div id="profDriverFields" style="display: none;">
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label class="form-label">Loại phương tiện giao nhận</label>
+                                        <input type="text" id="profVehicleType" class="form-control" placeholder="Ví dụ: Xe máy, Xe tải 2 tấn">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Biển số đăng ký xe</label>
+                                        <input type="text" id="profLicensePlate" class="form-control" placeholder="Ví dụ: 29C-123.45">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 24px; display: flex; justify-content: flex-end;">
+                                <button type="submit" id="btnSubmitProfile" class="btn-banner-action btn-banner-primary" style="background: var(--primary); color: #ffffff; padding: 10px 24px;">
+                                    <i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- ── CỘT 2: FORM ĐỔI MẬT KHẨU & BẢO MẬT ── -->
+                    <div style="display: flex; flex-direction: column; gap: 24px;">
+                        <div class="order-form-panel" style="margin-bottom: 0;">
+                            <div class="order-panel-header">
+                                <div class="order-panel-icon" style="background: #f5f3ff; color: #7c3aed;">
+                                    <i class="fa-solid fa-key"></i>
+                                </div>
+                                <div class="order-panel-title">Đổi Mật Khẩu Đăng Nhập</div>
+                            </div>
+
+                            <form id="formChangePassword">
+                                <div class="form-group">
+                                    <label class="form-label">Mật khẩu hiện tại <span class="required">*</span></label>
+                                    <input type="password" id="currentPassword" class="form-control" required placeholder="Nhập mật khẩu đang sử dụng">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Mật khẩu mới <span class="required">*</span></label>
+                                    <input type="password" id="newPassword" class="form-control" required minlength="6" placeholder="Tối thiểu 6 ký tự">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Xác nhận mật khẩu mới <span class="required">*</span></label>
+                                    <input type="password" id="confirmNewPassword" class="form-control" required minlength="6" placeholder="Nhập lại mật khẩu mới">
+                                </div>
+
+                                <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                                    <button type="submit" id="btnSubmitChangePass" class="btn-banner-action" style="background: #0f172a; color: #ffffff; padding: 10px 22px;">
+                                        <i class="fa-solid fa-shield-halved"></i> Cập Nhật Mật Khẩu
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Thẻ trạng thái tài khoản -->
+                        <div class="dashboard-panel" style="padding: 20px 24px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <div>
+                                    <div style="font-size: 14.5px; font-weight: 700; color: var(--text-heading); margin-bottom: 4px;">
+                                        Trạng thái hoạt động tài khoản
+                                    </div>
+                                    <div style="font-size: 13px; color: var(--text-muted);">
+                                        Tài khoản đã xác thực và đang được cấp quyền truy cập đầy đủ.
+                                    </div>
+                                </div>
+                                <span class="status-tag status-delivered">
+                                    <i class="fa-solid fa-circle-check"></i> Đang hoạt động
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/users.js"></script>
+</body>
+</html>

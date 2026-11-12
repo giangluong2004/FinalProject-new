@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo Vận Đơn Mới - Logistics Express</title>
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
+    <link rel="stylesheet" href="/static/css/pages/orders.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- ══════════════════════════════════════════════
+             1. SIDEBAR (THANH ĐIỀU HƯỚNG DỌC)
+             ══════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fa-solid fa-truck-fast"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    Logistics <span>Express</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Tổng quan</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/dashboard" class="nav-link">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Quản lý vận đơn</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/orders" class="nav-link">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                            <span>Danh sách đơn hàng</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/orders/create" class="nav-link active">
+                            <i class="fa-solid fa-circle-plus"></i>
+                            <span>Tạo vận đơn mới</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Điều phối & Lộ trình</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/shipping" class="nav-link">
+                            <i class="fa-solid fa-route"></i>
+                            <span>Quản lý vận chuyển</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/tracking" class="nav-link">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                            <span>Tra cứu lộ trình</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-section-title">Đối tác & Hệ thống</div>
+                <ul class="nav-menu">
+                    <li>
+                        <a href="/users" class="nav-link">
+                            <i class="fa-solid fa-users"></i>
+                            <span>Khách hàng & Tài xế</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/profile" class="nav-link">
+                            <i class="fa-solid fa-user-gear"></i>
+                            <span>Hồ sơ tài khoản</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-user-card">
+                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
+                    <div class="sidebar-user-details">
+                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
+                        <div class="sidebar-user-role" id="sidebarUserRole">Khách hàng</div>
+                    </div>
+                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ══════════════════════════════════════════════
+             2. MAIN WRAPPER
+             ══════════════════════════════════════════════ -->
+        <div class="main-wrapper">
+            <!-- Header -->
+            <header class="top-header">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
+                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
+                    <span>/</span>
+                    <a href="/orders" style="color: var(--text-muted);">Vận đơn</a>
+                    <span>/</span>
+                    <span style="color: var(--primary);">Tạo mới</span>
+                </div>
+
+                <div class="header-actions">
+                    <a href="/orders" class="panel-action-btn">
+                        <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+                    </a>
+                </div>
+            </header>
+
+            <!-- Body -->
+            <main class="content-body">
+                <div style="margin-bottom: 24px;">
+                    <h1 style="font-size: 26px; font-weight: 800; color: var(--text-heading); margin-bottom: 4px;">
+                        📦 Tạo Vận Đơn Mới
+                    </h1>
+                    <p style="font-size: 14px; color: var(--text-muted);">
+                        Nhập thông tin điểm giao nhận, hàng hóa và tính toán cước phí tự động.
+                    </p>
+                </div>
+
+                <form id="createOrderForm" novalidate>
+                    <div class="order-create-grid">
+                        <!-- CỘT TRÁI: CÁC KHỐI THÔNG TIN -->
+                        <div>
+                            <!-- KHỐI 1: BÊN GỬI HÀNG -->
+                            <div class="order-form-panel">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-icon" style="background: #eff6ff; color: #2563eb;">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                    <div>
+                                        <div class="order-panel-title">1. Thông tin Điểm Lấy Hàng (Người gửi)</div>
+                                        <div class="order-panel-desc">Tự động đồng bộ từ hồ sơ tài khoản của bạn</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="senderName">Họ tên người gửi</label>
+                                        <input type="text" id="senderName" class="form-control" readonly>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="senderPhone">Số điện thoại gửi</label>
+                                        <input type="text" id="senderPhone" class="form-control" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="pickupAddress">Địa chỉ lấy hàng chi tiết <span class="required">*</span></label>
+                                    <input type="text" id="pickupAddress" class="form-control" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." required>
+                                </div>
+                            </div>
+
+                            <!-- KHỐI 2: BÊN NHẬN HÀNG -->
+                            <div class="order-form-panel">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-icon" style="background: #ecfdf5; color: #059669;">
+                                        <i class="fa-solid fa-map-pin"></i>
+                                    </div>
+                                    <div>
+                                        <div class="order-panel-title">2. Thông tin Điểm Giao Hàng (Người nhận)</div>
+                                        <div class="order-panel-desc">Thông tin người nhận bưu kiện</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="receiverName">Họ tên người nhận <span class="required">*</span></label>
+                                        <input type="text" id="receiverName" class="form-control" placeholder="Ví dụ: Trần Văn Nam" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="receiverPhone">Số điện thoại nhận <span class="required">*</span></label>
+                                        <input type="tel" id="receiverPhone" class="form-control" placeholder="Ví dụ: 0912345678" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="deliveryAddress">Địa chỉ giao hàng chi tiết <span class="required">*</span></label>
+                                    <input type="text" id="deliveryAddress" class="form-control" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố..." required>
+                                </div>
+                            </div>
+
+                            <!-- KHỐI 3: DỊCH VỤ VẬN CHUYỂN -->
+                            <div class="order-form-panel">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-icon" style="background: #f5f3ff; color: #7c3aed;">
+                                        <i class="fa-solid fa-truck-ramp-box"></i>
+                                    </div>
+                                    <div>
+                                        <div class="order-panel-title">3. Dịch Vụ Vận Chuyển</div>
+                                        <div class="order-panel-desc">Lựa chọn gói giao hàng phù hợp nhu cầu</div>
+                                    </div>
+                                </div>
+
+                                <div class="shipping-type-grid">
+                                    <div class="shipping-type-card selected" id="cardShipStandard" data-type="standard">
+                                        <div class="shipping-type-icon">🚚</div>
+                                        <div>
+                                            <div class="shipping-type-name">Giao Tiêu Chuẩn</div>
+                                            <div class="shipping-type-fee">25.000 đ (1kg đầu)</div>
+                                            <div class="shipping-type-desc">Thời gian 2 - 3 ngày làm việc. Tiết kiệm chi phí.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="shipping-type-card" id="cardShipExpress" data-type="express">
+                                        <div class="shipping-type-icon">⚡</div>
+                                        <div>
+                                            <div class="shipping-type-name">Giao Hỏa Tốc</div>
+                                            <div class="shipping-type-fee">37.500 đ (Hệ số x1.5)</div>
+                                            <div class="shipping-type-desc">Giao nhận trong 24 giờ. Ưu tiên tuyến đường ngắn.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="shippingType" value="standard">
+                            </div>
+
+                            <!-- KHỐI 4: DANH SÁCH BƯU KIỆN & HÀNG HÓA -->
+                            <div class="order-form-panel">
+                                <div class="order-panel-header">
+                                    <div class="order-panel-icon" style="background: #fff7ed; color: #ea580c;">
+                                        <i class="fa-solid fa-boxes-packing"></i>
+                                    </div>
+                                    <div>
+                                        <div class="order-panel-title">4. Thông Tin Kiện Hàng & Phụ Phí</div>
+                                        <div class="order-panel-desc">Kê khai danh sách các kiện hàng trong bưu phẩm</div>
+                                    </div>
+                                </div>
+
+                                <!-- Tiêu đề cột mặt hàng thẳng hàng -->
+                                <div class="items-table-header">
+                                    <div>Tên mặt hàng <span class="required">*</span></div>
+                                    <div>Số lượng</div>
+                                    <div>Khối lượng (kg)</div>
+                                    <div style="text-align: center;">Xóa</div>
+                                </div>
+
+                                <div class="items-list-container" id="itemsContainer">
+                                    <!-- Dynamic Rows rendered via JS -->
+                                </div>
+
+                                <button type="button" class="btn-add-item-dashed" id="btnAddItem">
+                                    <i class="fa-solid fa-plus"></i> Thêm mặt hàng khác
+                                </button>
+
+                                <div class="form-row-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="codAmount">Tiền thu hộ COD (VNĐ)</label>
+                                        <input type="number" id="codAmount" class="form-control" placeholder="0" min="0" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="orderNote">Ghi chú cho tài xế</label>
+                                        <input type="text" id="orderNote" class="form-control" placeholder="Ví dụ: Hàng dễ vỡ, gọi trước khi giao...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI: BẢNG TÍNH CƯỚC THỜI GIAN THỰC (STICKY) -->
+                        <div class="order-summary-card">
+                            <div class="summary-title">
+                                <i class="fa-solid fa-receipt" style="color: var(--primary);"></i>
+                                Bảng Tính Cước Dự Kiến
+                            </div>
+
+                            <div class="summary-rows">
+                                <div class="summary-row">
+                                    <span>Tổng số mặt hàng:</span>
+                                    <strong id="sumItemCount">1 món</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tổng khối lượng ước tính:</span>
+                                    <strong id="sumTotalWeight">0.5 kg</strong>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Cước phí vận chuyển cơ bản:</span>
+                                    <span id="sumBaseFee">25.000 đ</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Phụ phí vượt cân:</span>
+                                    <span id="sumWeightFee">0 đ</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Phụ phí hỏa tốc (nếu có):</span>
+                                    <span id="sumExpressFee">0 đ</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tiền thu hộ COD:</span>
+                                    <span id="sumCodAmount" style="color: #059669; font-weight: 700;">0 đ</span>
+                                </div>
+
+                                <div class="summary-row total-row">
+                                    <div>
+                                        <div>TỔNG CƯỚC SHIP:</div>
+                                        <div style="font-size: 11px; color: var(--text-muted); font-weight: normal;">(Chưa gồm tiền COD)</div>
+                                    </div>
+                                    <div class="summary-total-price" id="sumTotalShippingFee">25.000 đ</div>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnSubmitOrder" class="btn-submit-gradient" style="margin-top: 0;">
+                                <span id="submitBtnText"><i class="fa-solid fa-check"></i> Xác Nhận Tạo Đơn Hàng</span>
+                                <span id="submitBtnSpinner" style="display: none;"><i class="fa-solid fa-circle-notch fa-spin"></i> Đang tạo mã...</span>
+                            </button>
+
+                            <div style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 14px;">
+                                <i class="fa-solid fa-shield-halved"></i> Đơn hàng được bảo hiểm và cấp mã vận đơn tức thời.
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/api/orderApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/utils/validators.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/pages/orders.js"></script>
+</body>
+</html>

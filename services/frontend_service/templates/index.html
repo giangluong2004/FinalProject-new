@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Vận Đơn & Vận Chuyển - Logistics Express</title>
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+    <style>
+        .hero {
+            max-width: 1000px;
+            margin: 60px auto 40px;
+            text-align: center;
+            padding: 0 20px;
+        }
+        .hero-title {
+            font-size: 38px;
+            font-weight: 800;
+            color: var(--text, #1e293b);
+            line-height: 1.25;
+            margin-bottom: 16px;
+        }
+        .hero-title span {
+            color: var(--primary, #2563eb);
+        }
+        .hero-desc {
+            font-size: 17px;
+            color: var(--text-light, #64748b);
+            max-width: 650px;
+            margin: 0 auto 32px;
+        }
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 50px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+        .feature-card {
+            background: var(--white, #ffffff);
+            border-radius: var(--radius, 8px);
+            padding: 28px 24px;
+            border: 1px solid var(--border, #e2e8f0);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            text-align: left;
+        }
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+        }
+        .feature-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text, #1e293b);
+        }
+        .feature-desc {
+            font-size: 14px;
+            color: var(--text-light, #64748b);
+        }
+    </style>
+</head>
+<body>
+    <div id="main-navbar"></div>
+
+    <main class="hero">
+        <h1 class="hero-title">
+            Giải Pháp Quản Lý <span>Vận Đơn & Vận Chuyển</span> Toàn Diện
+        </h1>
+        <p class="hero-desc">
+            Nền tảng Microservices hiện đại giúp kết nối khách hàng, điều phối tài xế và theo dõi hành trình giao nhận hàng hóa theo thời gian thực.
+        </p>
+
+        <div class="hero-actions" id="heroActionBtns">
+            <a href="/login" class="btn-nav btn-nav-primary" style="padding: 12px 24px; font-size: 16px;">
+                Đăng nhập ngay
+            </a>
+            <a href="/register" class="btn-nav btn-nav-outline" style="padding: 12px 24px; font-size: 16px;">
+                Tạo tài khoản mới
+            </a>
+        </div>
+    </main>
+
+    <section class="features">
+        <div class="feature-card">
+            <div class="feature-icon">📦</div>
+            <h3 class="feature-title">Quản Lý Vận Đơn Dễ Dàng</h3>
+            <p class="feature-desc">Tạo đơn nhanh chóng, phân loại bưu kiện, tính toán cước phí và quản lý trạng thái xử lý từng đơn hàng.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h3 class="feature-title">Điều Phối & Theo Dõi Lộ Trình</h3>
+            <p class="feature-desc">Phân công tài xế thông minh, cập nhật vị trí kiện hàng liên tục và hỗ trợ tra cứu mã vận đơn công khai.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔔</div>
+            <h3 class="feature-title">Thông Báo Tức Thời</h3>
+            <p class="feature-desc">Cập nhật tiến trình giao hàng theo thời gian thực qua hệ thống thông báo đẩy, email và SMS.</p>
+        </div>
+    </section>
+
+    <!-- Core Scripts -->
+    <script src="/static/js/config.js"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/components/navbar.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (isLoggedIn()) {
+                const actionContainer = document.getElementById("heroActionBtns");
+                if (actionContainer) {
+                    actionContainer.innerHTML = `
+                        <a href="/dashboard" class="btn-nav btn-nav-primary" style="padding: 12px 28px; font-size: 16px;">
+                            🚀 Đến Dashboard Quản Lý
+                        </a>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
