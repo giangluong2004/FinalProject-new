@@ -39,6 +39,10 @@ async def proxy_request(service_key: str, subpath: str, request: Request):
         return JSONResponse(status_code=404, content={"detail": f"Service '{service_key}' not found"})
 
     target_base = SERVICE_MAP[service_key]
+
+    print("xx:", target_base)
+
+
     target_url = f"{target_base}/api/v1/{service_key}"
     if subpath:
         target_url = f"{target_url}/{subpath}" if not subpath.startswith("/") else f"{target_url}{subpath}"

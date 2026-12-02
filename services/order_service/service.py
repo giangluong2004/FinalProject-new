@@ -35,7 +35,7 @@ class OrderService:
         size: int = 10,
         customer_id: Optional[int] = None,
         status: Optional[str] = None,
-        q: Optional[str] = None
+        q: Optional[str] = None,
     ):
         orders, total = self.repo.get_all(page, size, customer_id, status, q)
         return pagination_response(orders, total, page, size)
@@ -45,6 +45,14 @@ class OrderService:
         if not order_dict:
             raise NotFoundException(detail="Không tìm thấy vận đơn yêu cầu")
         return success_response(order_dict)
+
+    def get_by_code(self, order_code: str):
+        if not order_code or not order_code.strip():
+            raise BadRequestException(detail="Vui lòng cung cấp mã vận đơn hợp lệ")
+        order_dict = self.repo.get_by_code_with_details(order_code.strip())
+        if not order_dict:
+            raise NotFoundException(detail=f"Không tìm thấy vận đơn có mã {order_code}")
+        return success_response(order_dict, "Tra cứu vận đơn thành công")
 
     def create(self, data: OrderCreate):
         if not data.receiver_name or not data.receiver_name.strip():
@@ -59,10 +67,9 @@ class OrderService:
         if not data.delivery_address or not data.delivery_address.strip():
             raise BadRequestException(detail="Vui lòng nhập địa chỉ giao hàng")
 
-        # Tự động tính toán khối lượng & cước phí
         auto_weight, auto_cost = self.calculate_cost_and_weight(
             data.items,
-            data.shipping_type or "standard"
+            data.shipping_type or "standard",
         )
 
         final_cost = data.total_cost if (data.total_cost and data.total_cost > 0) else auto_cost
@@ -75,9 +82,9 @@ class OrderService:
                 "id": order.id,
                 "order_code": order.order_code,
                 "total_cost": order.total_cost,
-                "total_weight": order.total_weight
+                "total_weight": order.total_weight,
             },
-            "Khởi tạo vận đơn thành công"
+            "Khởi tạo vận đơn thành công",
         )
 
     def update(self, order_id: int, data: OrderUpdate):
@@ -86,6 +93,42 @@ class OrderService:
             raise NotFoundException(detail="Không tìm thấy vận đơn")
         updated = self.repo.update(order, data)
         return success_response({"id": updated.id}, "Cập nhật thông tin vận đơn thành công")
+
+    def confirm(
+        self,
+        order_id: int,
+        user_id: Optional[int] = None,
+        note: Optional[str] = None,
+    ):
+        order = self.repo.get_by_id(order_id)
+        if not order:
+            raise NotFoundException(detail="Không tìm thấy vận đơn")
+
+        st = order.status.value if hasattr(order.status, "value") else str(order.status)
+        st_clean = st.lower()
+
+        if st_clean == OrderStatus.CONFIRMED.value:
+            raise BadRequestException(detail="Đơn hàng này đã được xác nhận trước đó")
+
+        if st_clean != OrderStatus.PENDING.value:
+            raise BadRequestException(
+                detail=f"Không thể xác nhận đơn hàng đang ở trạng thái {st_clean}"
+            )
+
+        confirmed = self.repo.process_order(
+            order=order,
+            status=OrderStatus.CONFIRMED,
+            user_id=user_id,
+            note=note or "Đơn hàng đã được xác nhận",
+        )
+        return success_response(
+            {
+                "id": confirmed.id,
+                "order_code": confirmed.order_code,
+                "status": OrderStatus.CONFIRMED.value,
+            },
+            "Xác nhận đơn hàng thành công",
+        )
 
     def cancel(self, order_id: int, user_id: Optional[int] = None):
         order = self.repo.get_by_id(order_id)
@@ -96,7 +139,9 @@ class OrderService:
         st_clean = st.lower()
 
         if st_clean in [OrderStatus.SHIPPING.value, OrderStatus.DELIVERED.value]:
-            raise BadRequestException(detail="Đơn hàng đang vận chuyển hoặc đã giao thành công, không thể hủy")
+            raise BadRequestException(
+                detail="Đơn hàng đang vận chuyển hoặc đã giao thành công, không thể hủy"
+            )
 
         if st_clean == OrderStatus.CANCELLED.value:
             raise BadRequestException(detail="Đơn hàng này đã bị hủy trước đó")
@@ -104,7 +149,7 @@ class OrderService:
         cancelled = self.repo.cancel_order(order, user_id)
         return success_response(
             {"id": cancelled.id, "status": "cancelled"},
-            "Đã hủy đơn hàng thành công"
+            "Đã hủy đơn hàng thành công",
         )
 
     def delete(self, order_id: int):

@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, List, Optional
 from sqlalchemy.orm import Session
 from services.user_service.repository import UserRepository
 from services.user_service.schemas import (
@@ -27,6 +27,13 @@ class UserService:
         if not customer:
             raise NotFoundException(detail="Không tìm thấy khách hàng yêu cầu")
         return success_response(customer)
+
+    def search_customers_by_phone(self, phone: str) -> List[Any]:
+        clean_phone = (phone or "").strip()
+        if not clean_phone:
+            raise BadRequestException(detail="Vui lòng nhập số điện thoại cần tìm")
+        customers = self.repo.search_customers_by_phone(clean_phone)
+        return success_response(customers, f"Tìm thấy {len(customers)} khách hàng")
 
     def create_customer(self, data: CustomerCreate):
         if not data.full_name or not data.full_name.strip():
@@ -57,7 +64,7 @@ class UserService:
         size: int = 10,
         q: Optional[str] = None,
         is_available: Optional[bool] = None,
-        vehicle_type: Optional[str] = None
+        vehicle_type: Optional[str] = None,
     ):
         drivers, total = self.repo.get_drivers(page, size, q, is_available, vehicle_type)
         return pagination_response(drivers, total, page, size)

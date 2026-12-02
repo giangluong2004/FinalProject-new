@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="/static/css/pages/users.css">
     <link rel="stylesheet" href="/static/css/components/toast.css">
 </head>
+
 <body>
     <div class="dashboard-layout">
         <!-- ══════════════════════════════════════════════
@@ -426,6 +427,9 @@
     <script src="/static/js/api/authApi.js"></script>
     <script src="/static/js/api/userApi.js"></script>
     <script src="/static/js/utils/auth.js"></script>
+    <script>
+        requireAdmin();
+    </script>
     <script src="/static/js/components/toast.js"></script>
     <script src="/static/js/pages/users.js"></script>
 </body>

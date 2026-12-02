@@ -6,12 +6,12 @@ function renderNavbar() {
 
     const loggedIn = isLoggedIn();
     const user = getUser();
+    const role = (user && user.role ? user.role : "").toLowerCase();
 
     let authHtml = "";
     if (loggedIn && user) {
         let roleName = "Khách hàng";
         let roleClass = "role-tag-customer";
-        const role = (user.role || "").toLowerCase();
 
         if (role === "driver") {
             roleName = "Tài xế";
@@ -38,6 +38,24 @@ function renderNavbar() {
         `;
     }
 
+    let menuItemsHtml = `
+        <li class="navbar-item"><a href="/dashboard">Dashboard</a></li>
+        <li class="navbar-item"><a href="/orders">${role === "admin" ? "Quản lý đơn hàng" : "Đơn hàng của tôi"}</a></li>
+    `;
+
+    // CHỈ ADMIN MỚI NHÌN THẤY MENU VẬN CHUYỂN & QUẢN LÝ NGƯỜI DÙNG
+    if (role === "admin") {
+        menuItemsHtml += `
+            <li class="navbar-item"><a href="/shipping">Vận chuyển</a></li>
+            <li class="navbar-item"><a href="/users">Người dùng</a></li>
+        `;
+    }
+
+    // Khách hàng và Admin đều có thể xem tra cứu lộ trình
+    menuItemsHtml += `
+        <li class="navbar-item"><a href="/tracking">Theo dõi đơn</a></li>
+    `;
+
     navPlaceholder.innerHTML = `
         <nav class="navbar">
             <div class="navbar-container">
@@ -45,10 +63,7 @@ function renderNavbar() {
                     🚚 <span>Logistics Express</span>
                 </a>
                 <ul class="navbar-menu">
-                    <li class="navbar-item"><a href="/dashboard">Dashboard</a></li>
-                    <li class="navbar-item"><a href="/orders">Đơn hàng</a></li>
-                    <li class="navbar-item"><a href="/shipping">Vận chuyển</a></li>
-                    <li class="navbar-item"><a href="/tracking">Theo dõi</a></li>
+                    ${menuItemsHtml}
                 </ul>
                 <div class="navbar-auth">
                     ${authHtml}

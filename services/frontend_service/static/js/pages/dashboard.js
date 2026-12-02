@@ -35,7 +35,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     let realStats = null;
     try {
         if (typeof orderApi !== "undefined") {
-            const statsRes = await orderApi.getOrderStats();
+         // Nếu là khách hàng thì truyền id của khách, admin thì để null (lấy tất cả)
+const user = getUser();
+const customerId = (user && (user.role || "").toLowerCase() === "customer") ? user.id : null;
+const statsRes = await orderApi.getOrderStats(customerId);
             if (statsRes && statsRes.status && statsRes.data) {
                 realStats = statsRes.data;
                 updateKPIStats(realStats);
@@ -106,6 +109,21 @@ function updateUserUI(user) {
         else if (role === "admin") roleText = "Quản trị viên";
         sidebarRole.textContent = roleText;
     }
+        // ẨN CÁC MỤC QUẢN TRỊ NẾU LÀ KHÁCH HÀNG
+    const role = (user.role || "").toLowerCase();
+    const menuShipping = document.getElementById("menuShippingLink");
+    const menuShippingSection = document.getElementById("menuShippingSection");
+    const menuUsers = document.getElementById("menuUsersLink");
+
+    if (role === "customer") {
+        if (menuShipping) menuShipping.style.display = "none";
+        if (menuShippingSection) menuShippingSection.style.display = "none";
+        if (menuUsers) menuUsers.style.display = "none";
+    } else {
+        if (menuShipping) menuShipping.style.display = "";
+        if (menuShippingSection) menuShippingSection.style.display = "";
+        if (menuUsers) menuUsers.style.display = "";
+    }
 }
 
 function updateKPIStats(stats) {
@@ -129,7 +147,9 @@ async function loadRecentOrders() {
     if (!tbody || typeof orderApi === "undefined") return;
 
     try {
-        const res = await orderApi.getOrders(1, 5);
+    const user = getUser();
+const customerId = (user && (user.role || "").toLowerCase() === "customer") ? user.id : null;
+const res = await orderApi.getOrders(1, 5, "", "", customerId);
         if (res && res.status && res.data) {
             const orders = res.data;
             if (orders.length === 0) {

@@ -98,6 +98,18 @@ class UserRepository:
             return None
         return self._enrich_customer(c)
 
+    def search_customers_by_phone(self, phone: str) -> List[Dict[str, Any]]:
+        clean_phone = (phone or "").strip()
+        if not clean_phone:
+            return []
+        customers = (
+            self.db.query(Customer)
+            .filter(Customer.phone.ilike(f"%{clean_phone}%"))
+            .order_by(desc(Customer.created_at), Customer.id.desc())
+            .all()
+        )
+        return [self._enrich_customer(c) for c in customers]
+
     def create_customer(self, data: CustomerCreate) -> Customer:
         user_id = data.user_id
 

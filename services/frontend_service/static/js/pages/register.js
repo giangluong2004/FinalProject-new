@@ -1,3 +1,4 @@
+
 // Register page logic
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -53,6 +53,12 @@ class OrderRepository:
     def get_by_code(self, order_code: str) -> Optional[Order]:
         return self.db.query(Order).filter(Order.order_code == order_code).first()
 
+    def get_by_code_with_details(self, order_code: str) -> Optional[dict]:
+        order = self.get_by_code(order_code)
+        if not order:
+            return None
+        return self.get_by_id_with_details(order.id)
+
     def get_by_id_with_details(self, order_id: int) -> Optional[dict]:
         order = self.get_by_id(order_id)
         if not order:
@@ -181,3 +187,25 @@ class OrderRepository:
                 counts[st_key] += 1
 
         return counts
+
+    def process_order(
+        self,
+        order: Order,
+        status: OrderStatus,
+        user_id: Optional[int] = None,
+        note: Optional[str] = None,
+    ) -> Order:
+        status_value = status.value if hasattr(status, "value") else str(status)
+        order.status = status
+
+        history = OrderStatusHistory(
+            order_id=order.id,
+            status=status,
+            changed_by=user_id,
+            note=note or f"Cập nhật trạng thái đơn hàng sang {status_value}",
+        )
+
+        self.db.add(history)
+        self.db.commit()
+        self.db.refresh(order)
+        return order

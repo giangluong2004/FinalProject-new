@@ -82,3 +82,7 @@ class OrderStatsResponse(BaseModel):
     shipping: int
     delivered: int
     cancelled: int
+
+class OrderConfirmRequest(BaseModel):
+    user_id: Optional[int] = None
+    note: Optional[str] = None

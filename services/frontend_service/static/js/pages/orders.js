@@ -5,31 +5,102 @@ let currentOrderStatus = "all";
 let currentOrderQuery = "";
 let totalOrderPages = 1;
 
+function getCurrentRole() {
+    const user = getUser();
+    return user && user.role ? String(user.role).toLowerCase() : "";
+}
+
+function isAdminUser() {
+    return getCurrentRole() === "admin";
+}
+
+function getCustomerFilterId() {
+    const user = getUser();
+    if (!user) return null;
+    return getCurrentRole() === "customer" ? user.id : null;
+}
+
+function applySidebarUserAndPermissions(user) {
+    if (!user) return;
+
+    const sidebarName = document.getElementById("sidebarUserName");
+    if (sidebarName) sidebarName.textContent = user.full_name || user.username || "Bạn";
+
+    const avatar = document.getElementById("sidebarAvatar");
+    if (avatar) {
+        const initial = (user.full_name || user.username || "U").trim().charAt(0).toUpperCase();
+        avatar.textContent = initial;
+    }
+
+    const role = (user.role || "").toLowerCase();
+    const sidebarRole = document.getElementById("sidebarUserRole");
+    if (sidebarRole) {
+        let roleText = "Khách hàng";
+        if (role === "driver") roleText = "Tài xế vận chuyển";
+        else if (role === "admin") roleText = "Quản trị viên";
+        sidebarRole.textContent = roleText;
+    }
+
+    // Ẩn các mục quản trị trên sidebar đối với khách hàng / non-admin
+    const hideMenuItemByHref = (href, shouldHide) => {
+        const link = document.querySelector(`.sidebar-nav a[href="${href}"]`);
+        if (link && link.parentElement) {
+            link.parentElement.style.display = shouldHide ? "none" : "";
+        }
+    };
+
+    const menuShipping = document.getElementById("menuShippingLink");
+    const menuShippingSection = document.getElementById("menuShippingSection");
+    const menuUsers = document.getElementById("menuUsersLink");
+
+    if (role === "customer") {
+        if (menuShipping) menuShipping.style.display = "none";
+        if (menuShippingSection) menuShippingSection.style.display = "none";
+        hideMenuItemByHref("/shipping", true);
+    } else {
+        if (menuShipping) menuShipping.style.display = "";
+        if (menuShippingSection) menuShippingSection.style.display = "";
+        hideMenuItemByHref("/shipping", false);
+    }
+
+    if (role !== "admin") {
+        if (menuUsers) menuUsers.style.display = "none";
+        hideMenuItemByHref("/users", true);
+    } else {
+        if (menuUsers) menuUsers.style.display = "";
+        hideMenuItemByHref("/users", false);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
     // 1. Kiểm tra xác thực
     if (typeof requireAuth === "function") {
         requireAuth();
     }
 
-    // 2. Điền thông tin user vào Sidebar
-    const user = getUser();
+    // 2. Điền thông tin user vào Sidebar từ cache trước
+    let user = getUser();
     if (user) {
-        const sidebarName = document.getElementById("sidebarUserName");
-        if (sidebarName) sidebarName.textContent = user.full_name || user.username || "Bạn";
+        applySidebarUserAndPermissions(user);
+    }
 
-        const avatar = document.getElementById("sidebarAvatar");
-        if (avatar) {
-            const initial = (user.full_name || user.username || "U").trim().charAt(0).toUpperCase();
-            avatar.textContent = initial;
-        }
-
-        const sidebarRole = document.getElementById("sidebarUserRole");
-        if (sidebarRole) {
-            let roleText = "Khách hàng";
-            const role = (user.role || "").toLowerCase();
-            if (role === "driver") roleText = "Tài xế vận chuyển";
-            else if (role === "admin") roleText = "Quản trị viên";
-            sidebarRole.textContent = roleText;
+    // Đồng bộ lại thông tin user mới nhất từ API /me
+    if (typeof authApi !== "undefined" && typeof authApi.getMe === "function") {
+        try {
+            const meRes = await authApi.getMe();
+            if (meRes && meRes.status && meRes.data) {
+                user = meRes.data;
+                saveUser(user);
+                applySidebarUserAndPermissions(user);
+            }
+        } catch (err) {
+            if (err.status === 401) {
+                if (typeof showToast === "function") {
+                    showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "warning");
+                }
+                setTimeout(() => logout(), 600);
+                return;
+            }
         }
     }
 
@@ -141,11 +212,9 @@ function addItemRow(name = "", qty = 1, weight = 0.5, desc = "") {
 
     container.appendChild(row);
 
-    // Gắn sự kiện tính lại cước khi thay đổi số lượng hoặc khối lượng
     const inputs = row.querySelectorAll("input");
     inputs.forEach(input => input.addEventListener("input", recalculateFees));
 
-    // Nút xóa dòng
     const removeBtn = row.querySelector(".btn-remove-item");
     removeBtn.addEventListener("click", () => {
         if (container.querySelectorAll(".item-entry-row").length <= 1) {
@@ -190,7 +259,6 @@ function recalculateFees() {
     const codInput = document.getElementById("codAmount");
     const codAmount = codInput ? (parseFloat(codInput.value) || 0) : 0;
 
-    // Cập nhật DOM
     const elItemCount = document.getElementById("sumItemCount");
     if (elItemCount) elItemCount.textContent = `${totalItems} món`;
 
@@ -214,6 +282,13 @@ function recalculateFees() {
 
 async function handleCreateOrderSubmit(e) {
     e.preventDefault();
+
+    const user = getUser();
+    if (!user || !user.id) {
+        showToast("Không xác định được tài khoản. Vui lòng đăng nhập lại.", "error");
+        setTimeout(() => logout(), 600);
+        return;
+    }
 
     const pickupAddress = document.getElementById("pickupAddress").value.trim();
     const receiverName = document.getElementById("receiverName").value.trim();
@@ -245,7 +320,6 @@ async function handleCreateOrderSubmit(e) {
         return;
     }
 
-    // Thu thập danh sách items
     const rows = document.querySelectorAll(".item-entry-row");
     const items = [];
     rows.forEach(row => {
@@ -268,11 +342,9 @@ async function handleCreateOrderSubmit(e) {
     }
 
     const { subtotal, codAmount, shipType } = recalculateFees();
-    const user = getUser();
-    const customerId = user ? user.id : 1;
 
     const payload = {
-        customer_id: customerId,
+        customer_id: user.id,
         pickup_address: pickupAddress,
         delivery_address: deliveryAddress,
         receiver_name: receiverName,
@@ -317,7 +389,13 @@ async function handleCreateOrderSubmit(e) {
    B. LOGIC TRANG DANH SÁCH VẬN ĐƠN (ORDER LIST)
    ════════════════════════════════════════════════════════════════ */
 function initOrderListPage() {
-    // 1. Tải số liệu thống kê cho các Tab
+    // Cập nhật tiêu đề theo role
+    const headingEl = document.querySelector(".order-list-header h1");
+    if (headingEl && getCurrentRole() === "customer") {
+        headingEl.textContent = "📦 Danh Sách Vận Đơn Của Tôi";
+    }
+
+    // 1. Tải số liệu thống kê cho các Tab (có lọc customerId nếu là khách hàng)
     loadOrderStats();
 
     // 2. Gắn sự kiện click các Tab lọc trạng thái
@@ -335,6 +413,13 @@ function initOrderListPage() {
     // 3. Sự kiện tìm kiếm
     const searchInput = document.getElementById("orderSearchInput");
     if (searchInput) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const qParam = urlParams.get("q");
+        if (qParam) {
+            currentOrderQuery = qParam.trim();
+            searchInput.value = currentOrderQuery;
+        }
+
         searchInput.addEventListener("keypress", (e) => {
             if (e.key === "Enter") {
                 currentOrderQuery = searchInput.value.trim();
@@ -382,7 +467,8 @@ function initOrderListPage() {
 
 async function loadOrderStats() {
     try {
-        const res = await orderApi.getOrderStats();
+        const customerId = getCustomerFilterId();
+        const res = await orderApi.getOrderStats(customerId);
         if (res && res.status && res.data) {
             const s = res.data;
             const setBadge = (id, count) => {
@@ -422,8 +508,15 @@ async function loadOrders() {
     `;
 
     try {
-        const response = await orderApi.getOrders(currentOrderPage, 10, currentOrderStatus, currentOrderQuery);
-        
+        const customerId = getCustomerFilterId();
+        const response = await orderApi.getOrders(
+            currentOrderPage,
+            10,
+            currentOrderStatus,
+            currentOrderQuery,
+            customerId
+        );
+
         if (response && response.status) {
             const orders = response.data || [];
             const pagination = response.pagination || { total: orders.length, page: 1, size: 10, total_pages: 1 };
@@ -467,7 +560,11 @@ function renderOrderRow(order) {
     const dateFormatted = order.created_at ? new Date(order.created_at).toLocaleDateString('vi-VN') : "--";
     const costFormatted = (order.total_cost || 0).toLocaleString('vi-VN') + " đ";
     const weightFormatted = (order.total_weight || 0) + " kg";
-    const isCancellable = order.status === "pending" || order.status === "confirmed";
+
+    const st = (order.status || "").toLowerCase();
+    const isAdmin = isAdminUser();
+    const isCancellable = st === "pending" || st === "confirmed";
+    const isConfirmable = isAdmin && st === "pending";
 
     return `
         <tr>
@@ -500,9 +597,19 @@ function renderOrderRow(order) {
                 <a href="/orders/${order.id}" class="btn-page" style="padding: 5px 10px; margin-right: 4px;" title="Xem chi tiết">
                     <i class="fa-solid fa-eye"></i>
                 </a>
+                ${isConfirmable ? `
+                    <button onclick="handleConfirmOrder(${order.id})" class="btn-page" style="padding: 5px 10px; margin-right: 4px; color: #059669;" title="Duyệt đơn hàng">
+                        <i class="fa-solid fa-check"></i>
+                    </button>
+                ` : ''}
                 ${isCancellable ? `
-                    <button onclick="handleCancelOrder(${order.id})" class="btn-page" style="padding: 5px 10px; color: #ef4444;" title="Hủy đơn này">
+                    <button onclick="handleCancelOrder(${order.id})" class="btn-page" style="padding: 5px 10px; margin-right: 4px; color: #ef4444;" title="Hủy đơn này">
                         <i class="fa-solid fa-ban"></i>
+                    </button>
+                ` : ''}
+                ${isAdmin ? `
+                    <button onclick="handleDeleteOrder(${order.id})" class="btn-page" style="padding: 5px 10px; color: #991b1b;" title="Xóa đơn (Admin)">
+                        <i class="fa-solid fa-trash-can"></i>
                     </button>
                 ` : ''}
             </td>
@@ -530,18 +637,70 @@ function getStatusBadgeInfo(status) {
     }
 }
 
-async function handleCancelOrder(orderId) {
-    if (!confirm(`Bạn có chắc chắn muốn hủy đơn hàng này không?`)) return;
+async function handleConfirmOrder(orderId, isDetailPage = false) {
+    if (!isAdminUser()) {
+        showToast("Chỉ quản trị viên mới có quyền duyệt đơn hàng", "error");
+        return;
+    }
+    if (!confirm("Xác nhận duyệt đơn hàng này?")) return;
+
+    try {
+        const res = await orderApi.confirmOrder(orderId);
+        if (res && res.status) {
+            showToast("Đã duyệt đơn hàng thành công", "success");
+            if (isDetailPage) {
+                await initOrderDetailPage();
+            } else {
+                loadOrderStats();
+                loadOrders();
+            }
+        }
+    } catch (err) {
+        showToast(err.message || "Không thể duyệt đơn hàng", "error");
+    }
+}
+
+async function handleCancelOrder(orderId, isDetailPage = false) {
+    if (!confirm("Bạn có chắc chắn muốn hủy đơn hàng này không?")) return;
 
     try {
         const res = await orderApi.cancelOrder(orderId);
         if (res && res.status) {
             showToast("Đã hủy đơn hàng thành công", "success");
-            loadOrderStats();
-            loadOrders();
+            if (isDetailPage) {
+                await initOrderDetailPage();
+            } else {
+                loadOrderStats();
+                loadOrders();
+            }
         }
     } catch (err) {
         showToast(err.message || "Không thể hủy đơn hàng", "error");
+    }
+}
+
+async function handleDeleteOrder(orderId, isDetailPage = false) {
+    if (!isAdminUser()) {
+        showToast("Chỉ quản trị viên mới có quyền xóa đơn hàng", "error");
+        return;
+    }
+    if (!confirm("Cảnh báo: Bạn có chắc muốn XÓA VĨNH VIỄN đơn hàng này không?")) return;
+
+    try {
+        const res = await orderApi.deleteOrder(orderId);
+        if (res && res.status) {
+            showToast("Đã xóa đơn hàng thành công", "success");
+            if (isDetailPage) {
+                setTimeout(() => {
+                    window.location.href = "/orders";
+                }, 600);
+            } else {
+                loadOrderStats();
+                loadOrders();
+            }
+        }
+    } catch (err) {
+        showToast(err.message || "Không thể xóa đơn hàng", "error");
     }
 }
 
@@ -549,7 +708,6 @@ async function handleCancelOrder(orderId) {
    C. LOGIC TRANG CHI TIẾT VẬN ĐƠN (ORDER DETAIL)
    ════════════════════════════════════════════════════════════════ */
 async function initOrderDetailPage() {
-    // Lấy order_id từ URL pathname (/orders/12)
     const segments = window.location.pathname.split("/").filter(Boolean);
     const orderId = segments[segments.length - 1];
 
@@ -570,11 +728,14 @@ async function initOrderDetailPage() {
         showToast(err.message || "Lỗi tải chi tiết đơn hàng", "error");
         const container = document.getElementById("detailContentContainer");
         if (container) {
+            const isForbidden = err.status === 403;
             container.innerHTML = `
                 <div style="text-align: center; padding: 60px 20px;">
-                    <i class="fa-solid fa-triangle-exclamation" style="font-size: 42px; color: #ef4444; margin-bottom: 14px;"></i>
-                    <h2>Không tìm thấy đơn hàng #${orderId}</h2>
-                    <p style="color: var(--text-muted); margin: 10px 0 20px;">Đơn hàng có thể đã bị xóa hoặc đường dẫn không đúng.</p>
+                    <i class="fa-solid ${isForbidden ? 'fa-lock' : 'fa-triangle-exclamation'}" style="font-size: 42px; color: #ef4444; margin-bottom: 14px;"></i>
+                    <h2>${isForbidden ? 'Bạn không có quyền xem đơn hàng này' : `Không tìm thấy đơn hàng #${orderId}`}</h2>
+                    <p style="color: var(--text-muted); margin: 10px 0 20px;">
+                        ${isForbidden ? 'Đơn hàng này thuộc về tài khoản khách hàng khác.' : 'Đơn hàng có thể đã bị xóa hoặc đường dẫn không đúng.'}
+                    </p>
                     <a href="/orders" class="btn-banner-action btn-banner-primary" style="background: var(--primary); color: #ffffff;">
                         Quay lại danh sách
                     </a>
@@ -606,10 +767,8 @@ function renderOrderDetail(order) {
         createdEl.textContent = new Date(order.created_at).toLocaleString('vi-VN');
     }
 
-    // Cập nhật Stepper Progress Bar
     updateStepperProgress(order.status);
 
-    // Thông tin bên gửi & bên nhận
     const setVal = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.textContent = val || "--";
@@ -624,12 +783,51 @@ function renderOrderDetail(order) {
     setVal("detailTotalWeight", `${order.total_weight || 0} kg`);
     setVal("detailTotalCost", `${(order.total_cost || 0).toLocaleString('vi-VN')} đ`);
 
+    const st = (order.status || "").toLowerCase();
+    const isAdmin = isAdminUser();
+
     // Nút Hủy đơn
     const btnCancel = document.getElementById("btnCancelOrder");
     if (btnCancel) {
-        const isCancellable = order.status === "pending" || order.status === "confirmed";
+        const isCancellable = st === "pending" || st === "confirmed";
         btnCancel.style.display = isCancellable ? "inline-flex" : "none";
-        btnCancel.onclick = () => handleCancelOrder(order.id);
+        btnCancel.onclick = () => handleCancelOrder(order.id, true);
+
+        // Tạo nút Duyệt đơn & Xóa đơn riêng cho Admin
+        const actionContainer = btnCancel.parentElement;
+        if (actionContainer) {
+            let btnConfirm = document.getElementById("btnConfirmOrder");
+            if (isAdmin && st === "pending") {
+                if (!btnConfirm) {
+                    btnConfirm = document.createElement("button");
+                    btnConfirm.id = "btnConfirmOrder";
+                    btnConfirm.className = "btn-banner-action btn-banner-primary";
+                    btnConfirm.style.cssText = "background: #059669; color: #ffffff; padding: 9px 16px;";
+                    btnConfirm.innerHTML = `<i class="fa-solid fa-check"></i> Duyệt đơn`;
+                    actionContainer.insertBefore(btnConfirm, btnCancel);
+                }
+                btnConfirm.style.display = "inline-flex";
+                btnConfirm.onclick = () => handleConfirmOrder(order.id, true);
+            } else if (btnConfirm) {
+                btnConfirm.style.display = "none";
+            }
+
+            let btnDelete = document.getElementById("btnDeleteOrder");
+            if (isAdmin) {
+                if (!btnDelete) {
+                    btnDelete = document.createElement("button");
+                    btnDelete.id = "btnDeleteOrder";
+                    btnDelete.className = "btn-page";
+                    btnDelete.style.cssText = "padding: 9px 16px; color: #991b1b; border-color: #fecaca;";
+                    btnDelete.innerHTML = `<i class="fa-solid fa-trash-can"></i> Xóa đơn`;
+                    actionContainer.appendChild(btnDelete);
+                }
+                btnDelete.style.display = "inline-flex";
+                btnDelete.onclick = () => handleDeleteOrder(order.id, true);
+            } else if (btnDelete) {
+                btnDelete.style.display = "none";
+            }
+        }
     }
 
     // Danh sách mặt hàng
@@ -697,8 +895,10 @@ function updateStepperProgress(status) {
     const st = (status || "").toLowerCase();
 
     if (st === "cancelled") {
-        if (progressBar) progressBar.style.width = "100%";
-        if (progressBar) progressBar.style.backgroundColor = "#ef4444";
+        if (progressBar) {
+            progressBar.style.width = "100%";
+            progressBar.style.backgroundColor = "#ef4444";
+        }
         [step1, step2, step3, step4].forEach(s => {
             if (s) s.classList.add("cancelled");
         });

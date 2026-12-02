@@ -61,3 +61,11 @@ function redirectIfLoggedIn() {
         window.location.href = "/dashboard";
     }
 }
+function requireAdmin() {
+    requireAuth(); // Bắt buộc phải đăng nhập trước
+    const user = getUser();
+    if (!user || (user.role || "").toLowerCase() !== "admin") {
+        alert("⚠️ Bạn không có quyền truy cập vào trang quản trị này!");
+        window.location.href = "/dashboard";
+    }
+}

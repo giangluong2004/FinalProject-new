@@ -18,6 +18,10 @@ const orderApi = {
         return httpGet(`${API.ORDERS}/${id}`);
     },
 
+    async getOrderByCode(orderCode) {
+        return httpGet(`${API.ORDERS}/code/${encodeURIComponent(orderCode)}`);
+    },
+
     async getOrderStats(customerId = null) {
         let url = `${API.ORDERS}/stats`;
         if (customerId) {
