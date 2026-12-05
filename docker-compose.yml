@@ -94,25 +94,6 @@ services:
     networks:
       - shipping_network
 
-  # ── 6. Notification Service (:8005) ──
-  notification_service:
-    build:
-      context: .
-      dockerfile: services/notification_service/Dockerfile
-    container_name: notification_service
-    restart: always
-    ports:
-      - "8005:8005"
-    volumes:
-      - .:/app
-    command: uvicorn services.notification_service.main:app --host 0.0.0.0 --port 8005 --reload
-    environment:
-      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
-    depends_on:
-      - db
-    networks:
-      - shipping_network
-
   # ── 7. API Gateway (:8000) ──
   gateway:
     build:
@@ -130,13 +111,11 @@ services:
       - USER_SERVICE_URL=http://user_service:8002
       - ORDER_SERVICE_URL=http://order_service:8003
       - SHIPPING_SERVICE_URL=http://shipping_service:8004
-      - NOTIFICATION_SERVICE_URL=http://notification_service:8005
     depends_on:
       - auth_service
       - user_service
       - order_service
       - shipping_service
-      - notification_service
     networks:
       - shipping_network
 

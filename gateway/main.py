@@ -25,7 +25,6 @@ SERVICE_MAP = {
     "users": settings.USER_SERVICE_URL,
     "orders": settings.ORDER_SERVICE_URL,
     "shipping": settings.SHIPPING_SERVICE_URL,
-    "notifications": settings.NOTIFICATION_SERVICE_URL,
 }
 
 
@@ -39,9 +38,6 @@ async def proxy_request(service_key: str, subpath: str, request: Request):
         return JSONResponse(status_code=404, content={"detail": f"Service '{service_key}' not found"})
 
     target_base = SERVICE_MAP[service_key]
-
-    print("xx:", target_base)
-
 
     target_url = f"{target_base}/api/v1/{service_key}"
     if subpath:
