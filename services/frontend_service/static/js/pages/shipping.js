@@ -30,6 +30,35 @@ document.addEventListener("DOMContentLoaded", async () => {
             else if (role === "customer") roleText = "Khách hàng";
             sidebarRole.textContent = roleText;
         }
+
+        const role = (user.role || "").toLowerCase();
+        const hideMenuItemByHref = (href, shouldHide) => {
+            const link = document.querySelector(`.sidebar-nav a[href="${href}"]`);
+            if (link && link.parentElement) {
+                link.parentElement.style.display = shouldHide ? "none" : "";
+            }
+        };
+        hideMenuItemByHref("/shipping", role === "customer");
+        hideMenuItemByHref("/users", role !== "admin");
+        hideMenuItemByHref("/orders/create", role === "driver");
+
+        if (role !== "admin") {
+            const btnCreate = document.getElementById("btnOpenCreateShipmentModal");
+            const btnEmpty = document.getElementById("btnEmptyCreateShipment");
+            if (btnCreate) btnCreate.style.display = "none";
+            if (btnEmpty) btnEmpty.style.display = "none";
+        }
+
+        if (role === "driver") {
+            const pillEl = document.getElementById("shippingBannerPill");
+            const titleEl = document.getElementById("shippingBannerTitle");
+            const subEl = document.getElementById("shippingBannerSub");
+            const driverTrackBtn = document.getElementById("btnShippingDriverTrack");
+            if (pillEl) pillEl.innerHTML = `<i class="fa-solid fa-truck-fast"></i> <span>Không gian Tài xế vận chuyển</span>`;
+            if (titleEl) titleEl.textContent = "Chuyến Hàng Được Phân Công";
+            if (subEl) subEl.textContent = "Xem các chuyến hàng giao cho bạn, tra cứu lộ trình và cập nhật trạng thái từng chặng ngay tại chỗ.";
+            if (driverTrackBtn) driverTrackBtn.style.display = "inline-flex";
+        }
     }
 
     // Nút đăng xuất sidebar
@@ -147,25 +176,50 @@ function initShippingListPage() {
 
 // Tải số liệu thống kê
 async function loadShippingStats() {
+    const user = typeof getUser === "function" ? getUser() : null;
+    const role = (user && user.role ? user.role : "").toLowerCase();
+    const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val !== undefined ? val : 0;
+    };
+
     try {
-        const res = await shippingApi.getShippingStats();
-        if (res && res.data) {
-            const d = res.data;
-            const setVal = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val !== undefined ? val : 0;
-            };
+        if (role === "admin") {
+            const res = await shippingApi.getShippingStats();
+            if (res && res.data) {
+                const d = res.data;
+                setVal("statTotalShipments", d.total);
+                setVal("statWaitingShipments", d.waiting);
+                setVal("statInTransitShipments", (d.in_transit || 0) + (d.at_warehouse || 0) + (d.delivering || 0));
+                setVal("statCompletedShipments", d.completed);
 
-            setVal("statTotalShipments", d.total);
-            setVal("statWaitingShipments", d.waiting);
-            setVal("statInTransitShipments", (d.in_transit || 0) + (d.at_warehouse || 0) + (d.delivering || 0));
-            setVal("statCompletedShipments", d.completed);
+                setVal("badgeAll", d.total);
+                setVal("badgeWaiting", d.waiting);
+                setVal("badgeInTransit", d.in_transit);
+                setVal("badgeDelivering", d.delivering);
+                setVal("badgeCompleted", d.completed);
+            }
+        } else {
+            // Tài xế: thống kê theo chính các chuyến được phân công
+            const res = await shippingApi.getShipments(1, 100, "all", "");
+            const list = (res && res.data) ? res.data : [];
+            const countBy = (st) => list.filter(s => (s.status || "").toLowerCase() === st).length;
+            const waiting = countBy("waiting");
+            const inTransit = countBy("in_transit");
+            const atWarehouse = countBy("at_warehouse");
+            const delivering = countBy("delivering");
+            const completed = countBy("completed");
 
-            setVal("badgeAll", d.total);
-            setVal("badgeWaiting", d.waiting);
-            setVal("badgeInTransit", d.in_transit);
-            setVal("badgeDelivering", d.delivering);
-            setVal("badgeCompleted", d.completed);
+            setVal("statTotalShipments", list.length);
+            setVal("statWaitingShipments", waiting);
+            setVal("statInTransitShipments", inTransit + atWarehouse + delivering);
+            setVal("statCompletedShipments", completed);
+
+            setVal("badgeAll", list.length);
+            setVal("badgeWaiting", waiting);
+            setVal("badgeInTransit", inTransit);
+            setVal("badgeDelivering", delivering);
+            setVal("badgeCompleted", completed);
         }
     } catch (err) {
         console.error("Lỗi khi tải thống kê shipping:", err);
@@ -413,6 +467,14 @@ async function handleCreateShipmentSubmit(e) {
 
 // ── Modal Cập nhật Trạng thái & Vị trí ──
 window.openUpdateStatusModal = function(shipmentId, shipmentCode, currentStatus) {
+    if (typeof openUpdateShipmentStatusModal === "function") {
+        openUpdateShipmentStatusModal(shipmentId, shipmentCode, currentStatus, () => {
+            loadShippingStats();
+            loadShipmentsTable();
+        });
+        return;
+    }
+
     const modal = document.getElementById("modalUpdateStatus");
     if (!modal) return;
 

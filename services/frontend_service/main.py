@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.requests import Request
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Frontend Service")
@@ -29,8 +30,8 @@ async def home(request: Request):
 
 
 @app.get("/login")
-async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+async def login_page():
+    return RedirectResponse(url="/?auth=login", status_code=302)
 
 
 @app.get("/register")
@@ -81,4 +82,9 @@ async def users_page(request: Request):
 @app.get("/profile")
 async def profile_page(request: Request):
     return templates.TemplateResponse("users/profile.html", {"request": request})
+
+
+@app.get("/payments")
+async def payments_page(request: Request):
+    return templates.TemplateResponse("payments/list.html", {"request": request})
 

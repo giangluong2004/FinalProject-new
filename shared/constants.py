@@ -29,3 +29,22 @@ class NotificationType(str, Enum):
     SMS = "sms"
     SYSTEM = "system"
 
+
+class ShippingPayer(str, Enum):
+    SENDER = "sender"
+    RECEIVER = "receiver"
+
+
+class PaymentMethod(str, Enum):
+    COD = "cod"
+    BANK_QR = "bank_qr"
+    E_WALLET = "e_wallet"
+
+
+class PaymentStatus(str, Enum):
+    UNPAID = "unpaid"
+    PAID = "paid"
+    COD_COLLECTED = "cod_collected"
+    SETTLED = "settled"
+    REFUNDED = "refunded"
+

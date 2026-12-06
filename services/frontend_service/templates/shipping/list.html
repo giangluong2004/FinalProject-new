@@ -9,138 +9,47 @@
     <!-- CSS Stylesheets -->
     <link rel="stylesheet" href="/static/css/variables.css">
     <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
-    <link rel="stylesheet" href="/static/css/pages/orders.css">
-    <link rel="stylesheet" href="/static/css/pages/shipping.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css?v=20261205">
     <link rel="stylesheet" href="/static/css/components/toast.css">
+    <link rel="stylesheet" href="/static/css/components/modal.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/workspace.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/orders.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/shipping.css?v=20261205-4">
 </head>
-<body>
-    <div class="dashboard-layout">
-        <!-- ══════════════════════════════════════════════
-             1. SIDEBAR
-             ══════════════════════════════════════════════ -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-brand-icon">
-                    <i class="fa-solid fa-truck-fast"></i>
+<body class="ws-body">
+    <div id="main-navbar"></div>
+
+    <main class="ws-shell">
+        <section class="ws-page-banner">
+            <div class="ws-banner-left">
+                <div class="ws-pill" id="shippingBannerPill">
+                    <i class="fa-solid fa-route"></i> <span>Điều phối &amp; Vận tải</span>
                 </div>
-                <div class="sidebar-brand-text">
-                    Logistics <span>Express</span>
-                </div>
-            </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-section-title">Tổng quan</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/dashboard" class="nav-link">
-                            <i class="fa-solid fa-chart-pie"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Quản lý vận đơn</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/orders" class="nav-link">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                            <span>Danh sách đơn hàng</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/orders/create" class="nav-link">
-                            <i class="fa-solid fa-circle-plus"></i>
-                            <span>Tạo vận đơn mới</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Điều phối & Lộ trình</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/shipping" class="nav-link active">
-                            <i class="fa-solid fa-route"></i>
-                            <span>Quản lý vận chuyển</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/tracking" class="nav-link">
-                            <i class="fa-solid fa-location-crosshairs"></i>
-                            <span>Tra cứu lộ trình</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Đối tác & Hệ thống</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/users" class="nav-link">
-                            <i class="fa-solid fa-users"></i>
-                            <span>Khách hàng & Tài xế</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/profile" class="nav-link">
-                            <i class="fa-solid fa-user-gear"></i>
-                            <span>Hồ sơ tài khoản</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
-                    <div class="sidebar-user-details">
-                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
-                        <div class="sidebar-user-role" id="sidebarUserRole">Quản trị viên</div>
-                    </div>
-                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </button>
-                </div>
-            </div>
-        </aside>
-
-        <!-- ══════════════════════════════════════════════
-             2. MAIN WRAPPER
-             ══════════════════════════════════════════════ -->
-        <div class="main-wrapper">
-            <!-- Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
-                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
-                    <span>/</span>
-                    <span style="color: var(--primary);">Quản lý vận chuyển</span>
-                </div>
-
-                <div class="header-actions">
-                    <button id="btnOpenCreateShipmentModal" class="btn-banner-action btn-banner-primary" style="padding: 8px 18px; font-size: 13.5px; background: var(--primary); color: #ffffff;">
+                <h1 class="ws-page-title" id="shippingBannerTitle">Quản Lý Chuyến Hàng &amp; Điều Phối Vận Tải</h1>
+                <p class="ws-page-sub" id="shippingBannerSub">
+                    Chỉ định tài xế, tuyến đường và cập nhật tiến độ vận chuyển thời gian thực.
+                </p>
+                <div class="ws-banner-actions" id="shippingBannerActions">
+                    <button id="btnOpenCreateShipmentModal" type="button" class="ws-btn-primary">
                         <i class="fa-solid fa-plus"></i> Điều Phối Chuyến Mới
                     </button>
+                    <a id="btnShippingDriverTrack" href="/tracking" class="ws-btn-primary" style="display: none;">
+                        <i class="fa-solid fa-location-crosshairs"></i> Tra Cứu Lộ Trình
+                    </a>
+                    <a href="/" class="ws-btn-ghost">
+                        <i class="fa-solid fa-house"></i> Trang chủ tổng quan
+                    </a>
                 </div>
-            </header>
+            </div>
+            <div class="ws-banner-right">
+                <button id="btnRefreshShipments" type="button" class="ws-btn-ghost">
+                    <i class="fa-solid fa-rotate"></i> Làm mới
+                </button>
+            </div>
+        </section>
 
-            <!-- Body Content -->
-            <main class="content-body">
-                <!-- Page Title -->
-                <div class="order-list-header">
-                    <div>
-                        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-heading); margin-bottom: 4px;">
-                            🚚 Quản Lý Chuyến Hàng & Điều Phối Vận Tải
-                        </h1>
-                        <p style="font-size: 14px; color: var(--text-muted);">
-                            Chỉ định tài xế, tuyến đường và cập nhật tiến độ vận chuyển thời gian thực.
-                        </p>
-                    </div>
-
-                    <button id="btnRefreshShipments" class="btn-page" style="padding: 9px 16px; display: flex; align-items: center; gap: 6px;">
-                        <i class="fa-solid fa-rotate"></i> Làm mới
-                    </button>
-                </div>
-
-                <!-- 4 KPI Stat Cards (Dùng kpi-grid chuẩn của dashboard) -->
+        <!-- 4 KPI Stat Cards -->
                 <section class="kpi-grid">
                     <div class="kpi-card">
                         <div class="kpi-header">
@@ -281,9 +190,9 @@
                         </div>
                     </div>
                 </div>
-            </main>
-        </div>
-    </div>
+    </main>
+
+    <footer id="site-footer" class="landing-footer"></footer>
 
     <!-- ══════════════════════════════════════════════
          MODAL 1: ĐIỀU PHỐI / TẠO CHUYẾN HÀNG MỚI
@@ -398,16 +307,18 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/config.js"></script>
+    <script src="/static/js/config.js?v=20261206"></script>
     <script src="/static/js/api/httpClient.js"></script>
     <script src="/static/js/api/authApi.js"></script>
     <script src="/static/js/api/orderApi.js"></script>
     <script src="/static/js/api/shippingApi.js"></script>
-    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/utils/auth.js?v=20261205-4"></script>
     <script>
-        requireAdmin();
+        requireRoles(["admin", "driver"]);
     </script>
     <script src="/static/js/components/toast.js"></script>
-    <script src="/static/js/pages/shipping.js"></script>
+    <script src="/static/js/components/modal.js?v=20261206"></script>
+    <script src="/static/js/components/navbar.js?v=20261206"></script>
+    <script src="/static/js/pages/shipping.js?v=20261205-3"></script>
 </body>
 </html>

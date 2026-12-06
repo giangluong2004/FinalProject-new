@@ -25,6 +25,7 @@ SERVICE_MAP = {
     "users": settings.USER_SERVICE_URL,
     "orders": settings.ORDER_SERVICE_URL,
     "shipping": settings.SHIPPING_SERVICE_URL,
+    "payments": settings.PAYMENT_SERVICE_URL,
 }
 
 

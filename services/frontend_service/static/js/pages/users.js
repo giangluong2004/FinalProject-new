@@ -45,14 +45,24 @@ function updateSidebarUserInfo(user) {
         avatar.textContent = initial;
     }
 
+    const role = (user.role || "").toLowerCase();
     const sidebarRole = document.getElementById("sidebarUserRole");
     if (sidebarRole) {
         let roleText = "Khách hàng";
-        const role = (user.role || "").toLowerCase();
         if (role === "driver") roleText = "Tài xế vận chuyển";
         else if (role === "admin") roleText = "Quản trị viên";
         sidebarRole.textContent = roleText;
     }
+
+    const hideMenuItemByHref = (href, shouldHide) => {
+        const link = document.querySelector(`.sidebar-nav a[href="${href}"]`);
+        if (link && link.parentElement) {
+            link.parentElement.style.display = shouldHide ? "none" : "";
+        }
+    };
+    hideMenuItemByHref("/shipping", role === "customer");
+    hideMenuItemByHref("/users", role !== "admin");
+    hideMenuItemByHref("/orders/create", role === "driver");
 }
 
 /* ════════════════════════════════════════════════════════════════

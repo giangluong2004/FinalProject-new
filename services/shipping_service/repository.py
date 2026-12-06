@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional, List, Tuple, Dict, Any
 from sqlalchemy.orm import Session
-from sqlalchemy import or_, desc, func
+from sqlalchemy import or_, desc, func, select
 
 from database.models.shipment import Shipment, Tracking
 from database.models.order import Order, OrderStatusHistory
@@ -93,7 +93,7 @@ class ShippingRepository:
         if q and q.strip():
             kw = f"%{q.strip()}%"
             # Subqueries or joins for search
-            matching_order_ids = self.db.query(Order.id).filter(
+            matching_order_ids = select(Order.id).where(
                 or_(
                     Order.order_code.like(kw),
                     Order.receiver_name.like(kw),
@@ -101,15 +101,15 @@ class ShippingRepository:
                     Order.delivery_address.like(kw),
                     Order.pickup_address.like(kw),
                 )
-            ).subquery()
+            )
 
-            matching_driver_ids = self.db.query(Driver.id).filter(
+            matching_driver_ids = select(Driver.id).where(
                 or_(
                     Driver.full_name.like(kw),
                     Driver.phone.like(kw),
                     Driver.license_plate.like(kw),
                 )
-            ).subquery()
+            )
 
             query = query.filter(
                 or_(
@@ -166,9 +166,7 @@ class ShippingRepository:
 
     def get_unassigned_orders(self) -> List[Dict[str, Any]]:
         """Lấy danh sách các đơn hàng chưa được tạo chuyến vận chuyển (chưa có trong shipments)"""
-        assigned_order_ids = self.db.query(Shipment.order_id).filter(
-            Shipment.status != ShipmentStatus.COMPLETED
-        ).subquery()
+        assigned_order_ids = select(Shipment.order_id)
 
         orders = self.db.query(Order).filter(
             Order.status.in_([OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PICKING_UP]),
@@ -301,6 +299,18 @@ class ShippingRepository:
                     status=OrderStatus.DELIVERED,
                     note=f"Chuyến hàng {shipment.shipment_code} đã giao thành công đến người nhận"
                 ))
+            # Đồng bộ trạng thái thu tiền mặt / COD khi giao hàng thành công
+            if order:
+                from database.models.payment import Payment
+                from shared.utils import compute_driver_collect_amount
+                pay = self.db.query(Payment).filter(Payment.order_id == order.id).first()
+                collect_amt = float(pay.driver_collect_amount) if pay else compute_driver_collect_amount(order)
+                if (order.payment_status or "unpaid").lower() == "unpaid" and collect_amt > 0:
+                    order.payment_status = "cod_collected"
+                    if pay:
+                        pay.status = "cod_collected"
+                        pay.collected_amount = collect_amt
+                        pay.collected_at = datetime.now()
             # Trả lại trạng thái sẵn sàng cho tài xế
             if shipment.driver_id:
                 driver = self.db.query(Driver).filter(Driver.id == shipment.driver_id).first()

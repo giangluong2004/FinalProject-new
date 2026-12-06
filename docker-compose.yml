@@ -13,6 +13,12 @@ services:
       MYSQL_PASSWORD: 123456
     volumes:
       - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     networks:
       - shipping_network
 
@@ -33,7 +39,8 @@ services:
       - SECRET_KEY=your-secret-key-change-in-production
       - ALGORITHM=HS256
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - shipping_network
 
@@ -52,7 +59,8 @@ services:
     environment:
       - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - shipping_network
 
@@ -71,7 +79,8 @@ services:
     environment:
       - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - shipping_network
 
@@ -90,7 +99,30 @@ services:
     environment:
       - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    networks:
+      - shipping_network
+
+  # ── 6. Payment & COD Service (:8005) ──
+  payment_service:
+    build:
+      context: .
+      dockerfile: services/payment_service/Dockerfile
+    container_name: payment_service
+    restart: always
+    ports:
+      - "8005:8005"
+    volumes:
+      - .:/app
+    command: uvicorn services.payment_service.main:app --host 0.0.0.0 --port 8005 --reload
+    environment:
+      - DATABASE_URL=mysql+pymysql://admin:123456@db:3306/shipping_db
+      - SECRET_KEY=your-secret-key-change-in-production
+      - ALGORITHM=HS256
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - shipping_network
 
@@ -111,11 +143,13 @@ services:
       - USER_SERVICE_URL=http://user_service:8002
       - ORDER_SERVICE_URL=http://order_service:8003
       - SHIPPING_SERVICE_URL=http://shipping_service:8004
+      - PAYMENT_SERVICE_URL=http://payment_service:8005
     depends_on:
       - auth_service
       - user_service
       - order_service
       - shipping_service
+      - payment_service
     networks:
       - shipping_network
 

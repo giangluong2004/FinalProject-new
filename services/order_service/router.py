@@ -1,9 +1,10 @@
-from typing import Optional
+from typing import Optional, List
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database.connection import get_db
 from services.order_service.service import OrderService
-from database.models.user import User
+from database.models.user import User, Driver
+from database.models.shipment import Shipment
 from shared.constants import UserRole
 from shared.dependencies import get_current_user, require_admin
 from shared.exceptions import ForbiddenException
@@ -14,6 +15,14 @@ router = APIRouter()
 
 def _get_role(user: User) -> str:
     return user.role.value if hasattr(user.role, "value") else str(user.role)
+
+
+def _get_driver_order_ids(db: Session, user_id: int) -> List[int]:
+    driver = db.query(Driver).filter(Driver.user_id == user_id).first()
+    if not driver:
+        return []
+    rows = db.query(Shipment.order_id).filter(Shipment.driver_id == driver.id).all()
+    return [r[0] for r in rows]
 
 
 @router.get("")
@@ -33,6 +42,10 @@ def get_orders(
     if role_val == UserRole.CUSTOMER.value:
         return service.get_all(page, size, customer_id=current_user.id, status=status, q=q)
 
+    if role_val == UserRole.DRIVER.value:
+        assigned_ids = _get_driver_order_ids(db, current_user.id)
+        return service.get_all(page, size, status=status, q=q, order_ids=assigned_ids)
+
     return service.get_all(page, size, customer_id=customer_id, status=status, q=q)
 
 
@@ -47,6 +60,11 @@ def get_order_stats(
 
     if role_val == UserRole.CUSTOMER.value:
         customer_id = current_user.id
+        return service.get_stats(customer_id)
+
+    if role_val == UserRole.DRIVER.value:
+        assigned_ids = _get_driver_order_ids(db, current_user.id)
+        return service.get_stats(order_ids=assigned_ids)
 
     return service.get_stats(customer_id)
 
@@ -72,6 +90,10 @@ def get_order(
         order_data = res.get("data", {})
         if order_data.get("customer_id") != current_user.id:
             raise ForbiddenException(detail="Bạn không có quyền xem đơn hàng này")
+    elif role_val == UserRole.DRIVER.value:
+        assigned_ids = _get_driver_order_ids(db, current_user.id)
+        if order_id not in assigned_ids:
+            raise ForbiddenException(detail="Bạn chỉ có quyền xem đơn hàng thuộc chuyến được phân công cho mình")
 
     return res
 
@@ -85,6 +107,9 @@ def create_order(
 ):
     service = OrderService(db)
     role_val = _get_role(current_user)
+
+    if role_val == UserRole.DRIVER.value:
+        raise ForbiddenException(detail="Tài xế không có quyền tạo vận đơn mới")
 
     if role_val == UserRole.CUSTOMER.value:
         data.customer_id = current_user.id

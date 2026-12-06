@@ -70,6 +70,12 @@ function applySidebarUserAndPermissions(user) {
         if (menuUsers) menuUsers.style.display = "";
         hideMenuItemByHref("/users", false);
     }
+
+    hideMenuItemByHref("/orders/create", role === "driver");
+    if (role === "driver") {
+        const createLinks = document.querySelectorAll('a[href="/orders/create"]');
+        createLinks.forEach(a => { a.style.display = "none"; });
+    }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -127,6 +133,12 @@ document.addEventListener("DOMContentLoaded", async () => {
    A. LOGIC TRANG TẠO VẬN ĐƠN (CREATE ORDER)
    ════════════════════════════════════════════════════════════════ */
 function initCreateOrderPage(user) {
+    if (user && (user.role || "").toLowerCase() === "driver") {
+        if (typeof showToast === "function") showToast("Tài xế không có quyền tạo vận đơn mới", "warning");
+        window.location.href = "/dashboard";
+        return;
+    }
+
     // Tự động điền thông tin người gửi
     if (user) {
         const senderName = document.getElementById("senderName");
@@ -389,10 +401,29 @@ async function handleCreateOrderSubmit(e) {
    B. LOGIC TRANG DANH SÁCH VẬN ĐƠN (ORDER LIST)
    ════════════════════════════════════════════════════════════════ */
 function initOrderListPage() {
-    // Cập nhật tiêu đề theo role
-    const headingEl = document.querySelector(".order-list-header h1");
-    if (headingEl && getCurrentRole() === "customer") {
-        headingEl.textContent = "📦 Danh Sách Vận Đơn Của Tôi";
+    const role = getCurrentRole();
+    const pillEl = document.getElementById("ordersBannerPill");
+    const titleEl = document.getElementById("ordersBannerTitle");
+    const subEl = document.getElementById("ordersBannerSub");
+    const assignBtn = document.getElementById("btnOrdersAssignModal");
+    const createBtn = document.getElementById("btnOrdersCreateModal");
+
+    if (role === "customer") {
+        if (pillEl) pillEl.innerHTML = `<i class="fa-solid fa-box-open"></i> <span>Không gian Chủ hàng / Khách hàng</span>`;
+        if (titleEl) titleEl.textContent = "Đơn Hàng Của Tôi";
+        if (subEl) subEl.textContent = "Theo dõi tiến trình xử lý, tra cứu hành trình và tạo vận đơn mới chỉ trong một chạm.";
+        if (assignBtn) assignBtn.style.display = "none";
+    } else if (role === "driver") {
+        if (pillEl) pillEl.innerHTML = `<i class="fa-solid fa-truck-fast"></i> <span>Đơn Hàng Phụ Trách</span>`;
+        if (titleEl) titleEl.textContent = "Vận Đơn Thuộc Chuyến Của Tôi";
+        if (subEl) subEl.textContent = "Theo dõi thông tin người nhận, địa chỉ giao hàng và lộ trình của các đơn bạn đang phụ trách.";
+        if (createBtn) createBtn.style.display = "none";
+        if (assignBtn) assignBtn.style.display = "none";
+    } else {
+        if (pillEl) pillEl.innerHTML = `<i class="fa-solid fa-shield-halved"></i> <span>Quản trị Vận đơn</span>`;
+        if (titleEl) titleEl.textContent = "Quản Lý Toàn Bộ Vận Đơn";
+        if (subEl) subEl.textContent = "Theo dõi trạng thái, duyệt đơn chờ xác nhận, điều phối tài xế và đối soát cước phí.";
+        if (assignBtn) assignBtn.style.display = "inline-flex";
     }
 
     // 1. Tải số liệu thống kê cho các Tab (có lọc customerId nếu là khách hàng)
@@ -482,6 +513,11 @@ async function loadOrderStats() {
             setBadge("badgeShipping", s.shipping);
             setBadge("badgeDelivered", s.delivered);
             setBadge("badgeCancelled", s.cancelled);
+
+            setBadge("ordKpiTotal", s.total_orders || 0);
+            setBadge("ordKpiShipping", (s.shipping || 0) + (s.picking_up || 0));
+            setBadge("ordKpiDelivered", s.delivered || 0);
+            setBadge("ordKpiPending", (s.pending || 0) + (s.confirmed || 0));
         }
     } catch (err) {
         console.warn("Could not load order stats:", err);
@@ -559,17 +595,22 @@ function renderOrderRow(order) {
     const statusInfo = getStatusBadgeInfo(order.status);
     const dateFormatted = order.created_at ? new Date(order.created_at).toLocaleDateString('vi-VN') : "--";
     const costFormatted = (order.total_cost || 0).toLocaleString('vi-VN') + " đ";
+    const codFormatted = (order.cod_amount || 0).toLocaleString('vi-VN') + " đ";
     const weightFormatted = (order.total_weight || 0) + " kg";
 
     const st = (order.status || "").toLowerCase();
+    const paySt = (order.payment_status || "unpaid").toLowerCase();
+    const role = getCurrentRole();
     const isAdmin = isAdminUser();
     const isCancellable = st === "pending" || st === "confirmed";
     const isConfirmable = isAdmin && st === "pending";
+    const isPayable = (isAdmin || role === "customer") && st !== "cancelled" && paySt === "unpaid";
+    const payMeta = typeof getPaymentBadgeMeta === "function" ? getPaymentBadgeMeta(paySt) : { label: paySt === "paid" ? "Đã thanh toán" : "Chưa thanh toán", cls: paySt === "paid" ? "status-delivered" : "status-pending" };
 
     return `
         <tr>
             <td>
-                <a href="/orders/${order.id}" class="order-code-badge" title="Xem chi tiết đơn #${order.order_code}">
+                <a href="/orders/${order.id}" class="order-code-badge" onclick="if(typeof openOrderDetailModal==='function'){event.preventDefault();openOrderDetailModal(${order.id});}" title="Xem chi tiết đơn #${order.order_code}">
                     #${order.order_code}
                 </a>
             </td>
@@ -582,8 +623,11 @@ function renderOrderRow(order) {
                 <div style="font-size: 12px; font-weight: 600; text-overflow: ellipsis; overflow: hidden;">Đến: ${order.delivery_address}</div>
             </td>
             <td><strong>${weightFormatted}</strong></td>
-            <td><strong style="color: var(--primary);">${costFormatted}</strong></td>
-            <td><span style="color: #059669; font-weight: 600;">--</span></td>
+            <td>
+                <strong style="color: var(--primary);">${costFormatted}</strong>
+                <div style="font-size: 11px; color: ${paySt === "paid" || paySt === "settled" ? "#059669" : "#d97706"}; font-weight: 700; margin-top: 2px;">${payMeta.label}</div>
+            </td>
+            <td><span style="color: #059669; font-weight: 600;">${codFormatted}</span></td>
             <td>
                 <span class="status-tag ${statusInfo.className}">
                     ${statusInfo.icon} ${statusInfo.label}
@@ -591,10 +635,15 @@ function renderOrderRow(order) {
             </td>
             <td style="font-size: 12.5px; color: var(--text-muted);">${dateFormatted}</td>
             <td style="text-align: right; white-space: nowrap;">
+                ${isPayable ? `
+                    <button onclick="if(typeof openOrderPaymentModal==='function'){openOrderPaymentModal(${order.id}, '${order.payment_method === "e_wallet" ? "e_wallet" : "bank_qr"}');}" class="btn-page" style="padding: 5px 10px; margin-right: 4px; color: #059669; font-weight: 700;" title="Thanh toán cước QR / Ví">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </button>
+                ` : ''}
                 <a href="/tracking?code=${order.order_code}" class="btn-page" style="padding: 5px 10px; margin-right: 4px; color: #2563eb;" title="Tra cứu lộ trình">
                     <i class="fa-solid fa-location-crosshairs"></i>
                 </a>
-                <a href="/orders/${order.id}" class="btn-page" style="padding: 5px 10px; margin-right: 4px;" title="Xem chi tiết">
+                <a href="/orders/${order.id}" onclick="if(typeof openOrderDetailModal==='function'){event.preventDefault();openOrderDetailModal(${order.id});}" class="btn-page" style="padding: 5px 10px; margin-right: 4px;" title="Xem chi tiết">
                     <i class="fa-solid fa-eye"></i>
                 </a>
                 ${isConfirmable ? `
@@ -745,11 +794,107 @@ async function initOrderDetailPage() {
     }
 }
 
+function escapeOrderHtml(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function renderOrderQr(containerId, orderCode, size = 52) {
+    const el = document.getElementById(containerId);
+    if (!el || !orderCode) return;
+    el.innerHTML = "";
+    const url = `${window.location.origin}/tracking?code=${encodeURIComponent(orderCode)}`;
+    if (typeof QRCode === "function") {
+        new QRCode(el, {
+            text: url,
+            width: size,
+            height: size,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        el.innerHTML = `<span style="font-size: 9px; font-weight: 700;">${escapeOrderHtml(orderCode)}</span>`;
+    }
+}
+
+function setupWaybillModal(order, statusInfo) {
+    const modal = document.getElementById("waybillModal");
+    const btnOpen = document.getElementById("btnPreviewWaybill");
+    const btnClose = document.getElementById("btnCloseWaybillModal");
+    const btnPrint = document.getElementById("btnPrintWaybillNow");
+
+    const setWb = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val || "--";
+    };
+
+    setWb("wbOrderCode", order.order_code);
+    setWb("wbCreatedAt", order.created_at ? new Date(order.created_at).toLocaleString("vi-VN") : "--");
+    setWb("wbPickupAddress", order.pickup_address);
+    setWb("wbReceiverName", order.receiver_name);
+    setWb("wbReceiverPhone", order.receiver_phone);
+    setWb("wbDeliveryAddress", order.delivery_address);
+    setWb("wbNote", order.note || "Không có ghi chú");
+    setWb("wbWeight", `${order.total_weight || 0} kg`);
+    setWb("wbCost", `${(order.total_cost || 0).toLocaleString("vi-VN")} đ`);
+    setWb("wbStatus", statusInfo ? statusInfo.label : order.status);
+
+    const wbItemsBody = document.getElementById("wbItemsBody");
+    if (wbItemsBody) {
+        const items = order.items || [];
+        wbItemsBody.innerHTML = items.length > 0
+            ? items.map(item => `
+                <tr>
+                    <td><strong>${escapeOrderHtml(item.item_name)}</strong></td>
+                    <td>${item.quantity || 1}</td>
+                    <td>${item.weight || 0} kg</td>
+                    <td>${escapeOrderHtml(item.description || "--")}</td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="4" style="text-align: center; color: #64748b;">Không có chi tiết kiện hàng</td></tr>`;
+    }
+
+    renderOrderQr("wbQrCode", order.order_code, 74);
+
+    if (btnOpen && modal) {
+        btnOpen.onclick = () => modal.classList.add("active");
+    }
+    if (btnClose && modal) {
+        btnClose.onclick = () => modal.classList.remove("active");
+    }
+    if (modal) {
+        modal.onclick = (e) => {
+            if (e.target === modal) modal.classList.remove("active");
+        };
+    }
+    if (btnPrint) {
+        btnPrint.onclick = () => window.print();
+    }
+}
+
 function renderOrderDetail(order) {
     const statusInfo = getStatusBadgeInfo(order.status);
 
     const titleEl = document.getElementById("orderCodeTitle");
     if (titleEl) titleEl.textContent = `#${order.order_code}`;
+
+    const btnCopy = document.getElementById("btnCopyOrderCode");
+    if (btnCopy && order.order_code) {
+        btnCopy.onclick = () => {
+            navigator.clipboard.writeText(order.order_code).then(() => {
+                showToast(`Đã sao chép mã đơn: ${order.order_code}`, "success");
+            }).catch(() => {
+                showToast(`Mã đơn: ${order.order_code}`, "info");
+            });
+        };
+    }
+
+    renderOrderQr("orderDetailQrCode", order.order_code, 52);
+    setupWaybillModal(order, statusInfo);
 
     const btnTrack = document.getElementById("btnTrackThisOrder");
     if (btnTrack && order.order_code) {
@@ -781,6 +926,7 @@ function renderOrderDetail(order) {
     setVal("detailOrderNote", order.note || "(Không có ghi chú)");
 
     setVal("detailTotalWeight", `${order.total_weight || 0} kg`);
+    setVal("detailCodAmount", `${(order.cod_amount || 0).toLocaleString('vi-VN')} đ`);
     setVal("detailTotalCost", `${(order.total_cost || 0).toLocaleString('vi-VN')} đ`);
 
     const st = (order.status || "").toLowerCase();
@@ -839,10 +985,10 @@ function renderOrderDetail(order) {
         } else {
             itemsTbody.innerHTML = items.map(item => `
                 <tr>
-                    <td><strong>${item.item_name}</strong></td>
+                    <td><strong>${escapeOrderHtml(item.item_name)}</strong></td>
                     <td>${item.quantity}</td>
                     <td>${item.weight} kg</td>
-                    <td style="color: var(--text-muted);">${item.description || '--'}</td>
+                    <td style="color: var(--text-muted);">${escapeOrderHtml(item.description || '--')}</td>
                 </tr>
             `).join("");
         }
@@ -865,7 +1011,7 @@ function renderOrderDetail(order) {
                         </div>
                         <div class="activity-content">
                             <h5>${hStatus.label}</h5>
-                            <p>${h.note || 'Cập nhật trạng thái'}</p>
+                            <p>${escapeOrderHtml(h.note || 'Cập nhật trạng thái')}</p>
                             <div class="activity-time">${hTime}</div>
                         </div>
                     </div>

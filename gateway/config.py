@@ -17,6 +17,7 @@ class Settings:
     USER_SERVICE_URL: str = os.getenv("USER_SERVICE_URL", "http://user_service:8002")
     ORDER_SERVICE_URL: str = os.getenv("ORDER_SERVICE_URL", "http://order_service:8003")
     SHIPPING_SERVICE_URL: str = os.getenv("SHIPPING_SERVICE_URL", "http://shipping_service:8004")
+    PAYMENT_SERVICE_URL: str = os.getenv("PAYMENT_SERVICE_URL", "http://payment_service:8005")
 
 
 settings = Settings()

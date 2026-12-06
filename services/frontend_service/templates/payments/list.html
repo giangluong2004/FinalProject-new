@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán &amp; Đối Soát COD - Logistics Express</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/toast.css">
+    <link rel="stylesheet" href="/static/css/components/modal.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/workspace.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/orders.css?v=20261205-3">
+</head>
+<body class="ws-body">
+    <div id="main-navbar"></div>
+
+    <main class="ws-shell">
+        <!-- Modern Gradient Banner -->
+        <section class="ws-page-banner">
+            <div class="ws-banner-left">
+                <div class="ws-pill" id="payBannerPill">
+                    <i class="fa-solid fa-wallet"></i> <span>Tài chính &amp; Đối soát</span>
+                </div>
+                <h1 class="ws-page-title" id="payBannerTitle">Thanh Toán Cước &amp; Đối Soát COD</h1>
+                <p class="ws-page-sub" id="payBannerSub">
+                    Quản lý thanh toán cước vận chuyển VietQR/Ví điện tử, tiền thu hộ tài xế và lịch sử đối soát hoàn trả COD minh bạch.
+                </p>
+                <div class="ws-banner-actions">
+                    <a href="/orders" class="ws-btn-primary">
+                        <i class="fa-solid fa-boxes-stacked"></i> Danh sách vận đơn
+                    </a>
+                    <a href="/" class="ws-btn-ghost">
+                        <i class="fa-solid fa-house"></i> Trang chủ tổng quan
+                    </a>
+                </div>
+            </div>
+            <div class="ws-banner-right">
+                <button id="btnRefreshPayments" type="button" class="ws-btn-ghost">
+                    <i class="fa-solid fa-rotate"></i> Làm mới số liệu
+                </button>
+            </div>
+        </section>
+
+        <!-- 4 Financial KPI Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="payKpi1Title">Tổng cước vận chuyển</span>
+                    <div class="kpi-icon-box icon-blue"><i class="fa-solid fa-receipt"></i></div>
+                </div>
+                <div class="kpi-value" id="payStatShippingRevenue">0 đ</div>
+                <div class="kpi-trend"><span class="trend-up"><i class="fa-solid fa-chart-line"></i> Hệ thống</span> <span class="trend-text">toàn bộ cước phí</span></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="payKpi2Title">Đã thanh toán Online</span>
+                    <div class="kpi-icon-box icon-green"><i class="fa-solid fa-qrcode"></i></div>
+                </div>
+                <div class="kpi-value" id="payStatPaidOnline">0 đ</div>
+                <div class="kpi-trend"><span class="trend-up"><i class="fa-solid fa-circle-check"></i> VietQR / Ví</span> <span class="trend-text">đã thu trước</span></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="payKpi3Title">Tài xế đang giữ (COD)</span>
+                    <div class="kpi-icon-box icon-orange"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                </div>
+                <div class="kpi-value" id="payStatHoldingCod">0 đ</div>
+                <div class="kpi-trend"><span class="trend-up" style="color:#ea580c;"><i class="fa-solid fa-clock"></i> Chờ đối soát</span> <span class="trend-text">nộp quỹ &amp; hoàn</span></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="payKpi4Title">COD đã đối soát hoàn</span>
+                    <div class="kpi-icon-box icon-purple"><i class="fa-solid fa-money-check-dollar"></i></div>
+                </div>
+                <div class="kpi-value" id="payStatSettledCod">0 đ</div>
+                <div class="kpi-trend"><span class="trend-up" style="color:#7c3aed;"><i class="fa-solid fa-shield-halved"></i> Hoàn tất</span> <span class="trend-text">đã trả chủ hàng</span></div>
+            </div>
+        </section>
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs-bar">
+            <button class="filter-tab-btn active" data-pay-status="all">
+                Tất cả <span class="tab-badge" id="payBadgeAll">0</span>
+            </button>
+            <button class="filter-tab-btn" data-pay-status="unpaid">
+                <i class="fa-solid fa-clock" style="color: #f59e0b;"></i> Chờ thanh toán <span class="tab-badge" id="payBadgeUnpaid">0</span>
+            </button>
+            <button class="filter-tab-btn" data-pay-status="paid">
+                <i class="fa-solid fa-qrcode" style="color: #2563eb;"></i> Đã trả cước Online <span class="tab-badge" id="payBadgePaid">0</span>
+            </button>
+            <button class="filter-tab-btn" data-pay-status="cod_collected">
+                <i class="fa-solid fa-hand-holding-dollar" style="color: #ea580c;"></i> Chờ đối soát COD <span class="tab-badge" id="payBadgeCollected">0</span>
+            </button>
+            <button class="filter-tab-btn" data-pay-status="settled">
+                <i class="fa-solid fa-circle-check" style="color: #10b981;"></i> Đã đối soát <span class="tab-badge" id="payBadgeSettled">0</span>
+            </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="order-search-bar">
+            <div class="order-search-input-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="paymentSearchInput" placeholder="Tìm theo mã vận đơn (VD...), mã giao dịch (PAY...), tên hoặc SĐT người nhận...">
+            </div>
+        </div>
+
+        <!-- Table Panel -->
+        <div class="dashboard-panel" style="padding: 0; overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table class="custom-table" id="paymentsTable">
+                    <thead>
+                        <tr>
+                            <th>Mã GD / Vận đơn</th>
+                            <th>Người nhận</th>
+                            <th>Hình thức &amp; Trả cước</th>
+                            <th>Cước phí</th>
+                            <th>Thu hộ COD</th>
+                            <th>Tài xế thu</th>
+                            <th>Hoàn COD thực nhận</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align: right;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                                <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--primary);"></i>
+                                <div style="margin-top: 10px;">Đang tải dữ liệu thanh toán &amp; đối soát...</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination-container" id="paginationContainer">
+                <div class="pagination-info" id="payPaginationInfo">Hiển thị 0 giao dịch</div>
+                <div class="pagination-controls">
+                    <button class="btn-page" id="btnPayPrevPage" disabled><i class="fa-solid fa-chevron-left"></i> Trước</button>
+                    <span id="payCurrentPageBadge" style="padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--text-heading);">Trang 1</span>
+                    <button class="btn-page" id="btnPayNextPage" disabled>Sau <i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer id="site-footer" class="landing-footer"></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="/static/js/config.js?v=20261206"></script>
+    <script src="/static/js/api/httpClient.js"></script>
+    <script src="/static/js/api/authApi.js"></script>
+    <script src="/static/js/api/orderApi.js?v=20261205"></script>
+    <script src="/static/js/api/shippingApi.js"></script>
+    <script src="/static/js/api/paymentApi.js?v=20261206"></script>
+    <script src="/static/js/utils/auth.js?v=20261205-4"></script>
+    <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/components/modal.js?v=20261206"></script>
+    <script src="/static/js/components/navbar.js?v=20261206"></script>
+    <script src="/static/js/pages/payments.js?v=20261206"></script>
+</body>
+</html>

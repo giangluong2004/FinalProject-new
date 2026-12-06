@@ -29,6 +29,8 @@ class OrderCreate(BaseModel):
     receiver_name: str
     receiver_phone: str
     shipping_type: Optional[str] = "standard"
+    shipping_payer: Optional[str] = "sender"     # sender | receiver
+    payment_method: Optional[str] = "cod"        # cod | bank_qr | e_wallet
     cod_amount: Optional[float] = 0.0
     total_cost: Optional[float] = 0.0
     note: Optional[str] = None
@@ -65,8 +67,13 @@ class OrderResponse(BaseModel):
     receiver_name: str
     receiver_phone: str
     status: OrderStatus
+    shipping_type: Optional[str] = "standard"
     total_weight: float
     total_cost: float
+    cod_amount: Optional[float] = 0.0
+    shipping_payer: Optional[str] = "sender"
+    payment_method: Optional[str] = "cod"
+    payment_status: Optional[str] = "unpaid"
     note: Optional[str] = None
     created_at: Optional[object] = None
 

@@ -4,8 +4,7 @@
    0. CHUẨN HÓA INPUT & FORM LAYOUT ĐỒNG NHẤT (KHÔNG BỊ THỤT LỆCH)
    ════════════════════════════════════════════════════════════════ */
 .form-group {
-    display: flex;
-    flex-direction: column;
+    display: block;
     margin-bottom: 18px;
     width: 100%;
     box-sizing: border-box;
@@ -71,6 +70,17 @@
     color: var(--text-muted, #64748b) !important;
     border-color: #e2e8f0 !important;
     cursor: not-allowed;
+}
+
+select.form-control {
+    display: inline-flex !important;
+    align-items: center !important;
+    appearance: menulist !important;
+    -webkit-appearance: menulist !important;
+    padding: 0 12px !important;
+    line-height: normal !important;
+    white-space: nowrap !important;
+    cursor: pointer;
 }
 
 .form-control::placeholder, .styled-input::placeholder {
@@ -342,13 +352,13 @@
 
 .filter-tabs-bar {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     background: #ffffff;
     padding: 6px;
     border-radius: var(--radius-md, 10px);
     border: 1px solid var(--border, #e2e8f0);
     margin-bottom: 20px;
-    overflow-x: auto;
 }
 
 .filter-tab-btn {
@@ -594,4 +604,301 @@
     .item-entry-row {
         grid-template-columns: 1fr;
     }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   4. ORDER DETAIL ENHANCEMENTS, WAYBILL PREVIEW MODAL & PRINT
+   ════════════════════════════════════════════════════════════════ */
+.detail-grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+@media (max-width: 992px) {
+    .detail-grid-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
+.detail-header-card {
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.detail-header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.detail-qr-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-md, 10px);
+}
+
+.detail-qr-box {
+    width: 60px;
+    height: 60px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.detail-qr-box img,
+.detail-qr-box canvas {
+    width: 52px !important;
+    height: 52px !important;
+    display: block;
+}
+
+/* Waybill Preview Modal */
+.waybill-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 1080;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.waybill-modal-overlay.active {
+    display: flex;
+}
+
+.waybill-modal-dialog {
+    background: #ffffff;
+    width: 100%;
+    max-width: 780px;
+    max-height: 90vh;
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.waybill-modal-bar {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+}
+
+.waybill-modal-scroll {
+    padding: 24px;
+    overflow-y: auto;
+    background: #f1f5f9;
+}
+
+/* Printable Waybill Sheet */
+.waybill-sheet {
+    background: #ffffff;
+    border: 2px solid #0f172a;
+    border-radius: 8px;
+    padding: 22px 24px;
+    color: #0f172a;
+    font-size: 13px;
+}
+
+.waybill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #94a3b8;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    gap: 16px;
+}
+
+.waybill-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.waybill-code-block {
+    text-align: center;
+    padding: 6px 14px;
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    background: #f8fafc;
+}
+
+.waybill-code-text {
+    font-family: monospace;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.waybill-qr-wrap {
+    width: 84px;
+    height: 84px;
+    padding: 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.waybill-qr-wrap img,
+.waybill-qr-wrap canvas {
+    width: 74px !important;
+    height: 74px !important;
+    display: block;
+}
+
+.waybill-parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.waybill-party-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: #f8fafc;
+}
+
+.waybill-party-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 6px;
+    letter-spacing: 0.04em;
+}
+
+.waybill-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+}
+
+.waybill-table th,
+.waybill-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.waybill-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+}
+
+.waybill-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.waybill-stat-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+}
+
+.waybill-stat-label {
+    font-size: 11px;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.waybill-stat-val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+.waybill-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    border-top: 1px dashed #94a3b8;
+    padding-top: 14px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.waybill-sig-space {
+    height: 46px;
+}
+
+@media print {
+    body * {
+        visibility: hidden !important;
+    }
+    #waybillPrintableSheet,
+    #waybillPrintableSheet * {
+        visibility: visible !important;
+    }
+    #waybillPrintableSheet {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border: 2px solid #000000 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+}
+
+/* Primary Gradient Submit Button (Create Order) */
+.btn-submit-gradient {
+    width: 100%;
+    padding: 13px 20px;
+    background: var(--primary-gradient, linear-gradient(135deg, #2563eb 0%, #4f46e5 100%));
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-md, 10px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-submit-gradient:hover:not(:disabled) {
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    transform: translateY(-1px);
+}
+
+.btn-submit-gradient:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }

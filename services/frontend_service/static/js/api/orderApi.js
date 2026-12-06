@@ -38,6 +38,10 @@ const orderApi = {
         return httpPost(`${API.ORDERS}/${id}/cancel`, {});
     },
 
+    async confirmOrder(id) {
+        return httpPost(`${API.ORDERS}/${id}/confirm`, {});
+    },
+
     async updateOrder(id, data) {
         return httpPut(`${API.ORDERS}/${id}`, data);
     },

@@ -2,10 +2,11 @@ from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
 from database.models.order import Order, OrderItem, OrderStatusHistory
+from database.models.payment import Payment
 from shared.constants import OrderStatus
 from shared.response import to_dict_safe
 from services.order_service.schemas import OrderCreate, OrderUpdate
-from shared.utils import paginate
+from shared.utils import paginate, generate_transaction_code, compute_driver_collect_amount
 
 
 class OrderRepository:
@@ -18,9 +19,15 @@ class OrderRepository:
         size: int = 10,
         customer_id: Optional[int] = None,
         status: Optional[str] = None,
-        q: Optional[str] = None
+        q: Optional[str] = None,
+        order_ids: Optional[List[int]] = None,
     ) -> Tuple[List[Order], int]:
         query = self.db.query(Order)
+
+        if order_ids is not None:
+            if len(order_ids) == 0:
+                return [], 0
+            query = query.filter(Order.id.in_(order_ids))
 
         if customer_id is not None:
             query = query.filter(Order.customer_id == customer_id)
@@ -91,8 +98,13 @@ class OrderRepository:
             delivery_address=data.delivery_address,
             receiver_name=data.receiver_name,
             receiver_phone=data.receiver_phone,
+            shipping_type=(data.shipping_type or "standard").lower(),
             total_weight=total_weight,
             total_cost=calculated_cost,
+            cod_amount=float(data.cod_amount or 0.0),
+            shipping_payer=(data.shipping_payer or "sender").lower(),
+            payment_method=(data.payment_method or "cod").lower(),
+            payment_status="unpaid",
             note=data.note,
             status=OrderStatus.PENDING
         )
@@ -108,6 +120,24 @@ class OrderRepository:
                 description=item_data.description
             )
             self.db.add(item)
+
+        # Khởi tạo bản ghi thanh toán/COD tương ứng ngay cùng transaction
+        driver_collect = compute_driver_collect_amount(order)
+        self.db.add(Payment(
+            transaction_code=generate_transaction_code(),
+            order_id=order.id,
+            order_code=order.order_code,
+            customer_id=order.customer_id,
+            payment_method=order.payment_method,
+            shipping_payer=order.shipping_payer,
+            shipping_fee=float(order.total_cost or 0.0),
+            cod_amount=float(order.cod_amount or 0.0),
+            amount_paid=0.0,
+            driver_collect_amount=driver_collect,
+            collected_amount=0.0,
+            status="unpaid",
+            transfer_content=f"TT {order.order_code}",
+        ))
 
         # Tạo bản ghi vết lịch sử đầu tiên
         init_history = OrderStatusHistory(
@@ -144,6 +174,15 @@ class OrderRepository:
 
     def cancel_order(self, order: Order, user_id: Optional[int] = None) -> Order:
         order.status = OrderStatus.CANCELLED
+        payment = self.db.query(Payment).filter(Payment.order_id == order.id).first()
+        if (order.payment_status or "").lower() == "paid":
+            order.payment_status = "refunded"
+            if payment:
+                payment.status = "refunded"
+                payment.note = "Hoàn cước thanh toán trước do đơn hàng bị hủy"
+        elif payment:
+            payment.driver_collect_amount = 0.0
+
         history = OrderStatusHistory(
             order_id=order.id,
             status=OrderStatus.CANCELLED,
@@ -159,11 +198,19 @@ class OrderRepository:
         # Xóa các mục con trước
         self.db.query(OrderItem).filter(OrderItem.order_id == order.id).delete()
         self.db.query(OrderStatusHistory).filter(OrderStatusHistory.order_id == order.id).delete()
+        self.db.query(Payment).filter(Payment.order_id == order.id).delete()
         self.db.delete(order)
         self.db.commit()
 
-    def get_stats(self, customer_id: Optional[int] = None) -> dict:
+    def get_stats(self, customer_id: Optional[int] = None, order_ids: Optional[List[int]] = None) -> dict:
         query = self.db.query(Order)
+        if order_ids is not None:
+            if len(order_ids) == 0:
+                return {
+                    "total_orders": 0, "pending": 0, "confirmed": 0,
+                    "picking_up": 0, "shipping": 0, "delivered": 0, "cancelled": 0
+                }
+            query = query.filter(Order.id.in_(order_ids))
         if customer_id is not None:
             query = query.filter(Order.customer_id == customer_id)
 

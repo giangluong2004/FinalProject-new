@@ -4,130 +4,619 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ Thống Quản Lý Vận Đơn & Vận Chuyển - Logistics Express</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="/static/css/variables.css">
     <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/components/navbar.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css?v=20261205">
     <link rel="stylesheet" href="/static/css/components/toast.css">
-    <style>
-        .hero {
-            max-width: 1000px;
-            margin: 60px auto 40px;
-            text-align: center;
-            padding: 0 20px;
-        }
-        .hero-title {
-            font-size: 38px;
-            font-weight: 800;
-            color: var(--text, #1e293b);
-            line-height: 1.25;
-            margin-bottom: 16px;
-        }
-        .hero-title span {
-            color: var(--primary, #2563eb);
-        }
-        .hero-desc {
-            font-size: 17px;
-            color: var(--text-light, #64748b);
-            max-width: 650px;
-            margin: 0 auto 32px;
-        }
-        .hero-actions {
-            display: flex;
-            justify-content: center;
-            gap: 16px;
-            margin-bottom: 50px;
-        }
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 24px;
-            max-width: 1100px;
-            margin: 0 auto 60px;
-            padding: 0 20px;
-        }
-        .feature-card {
-            background: var(--white, #ffffff);
-            border-radius: var(--radius, 8px);
-            padding: 28px 24px;
-            border: 1px solid var(--border, #e2e8f0);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            text-align: left;
-        }
-        .feature-icon {
-            font-size: 32px;
-            margin-bottom: 16px;
-        }
-        .feature-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: var(--text, #1e293b);
-        }
-        .feature-desc {
-            font-size: 14px;
-            color: var(--text-light, #64748b);
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/components/modal.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/workspace.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/landing.css?v=20261205-6">
 </head>
-<body>
+<body class="ws-body">
     <div id="main-navbar"></div>
 
-    <main class="hero">
-        <h1 class="hero-title">
-            Giải Pháp Quản Lý <span>Vận Đơn & Vận Chuyển</span> Toàn Diện
-        </h1>
-        <p class="hero-desc">
-            Nền tảng Microservices hiện đại giúp kết nối khách hàng, điều phối tài xế và theo dõi hành trình giao nhận hàng hóa theo thời gian thực.
-        </p>
+    <!-- ══════════════════════════════════════════════════════════════════════
+         1. GIAO DIỆN KHÁCH (GUEST LANDING VIEW) — Đồng bộ bố cục Workspace
+         ══════════════════════════════════════════════════════════════════════ -->
+    <div id="guestLandingView" class="home-workspace" style="margin-bottom: 48px;">
+        <!-- Rounded Gradient Banner (Khớp 100% kích thước & bo góc với #authHomeWorkspace) -->
+        <div class="home-ws-banner guest-ws-banner">
+            <div>
+                <div class="dash-role-pill" style="background: rgba(255, 255, 255, 0.16); color: #ffffff; border-color: rgba(255, 255, 255, 0.25);">
+                    <i class="fa-solid fa-bolt"></i> <span>Nền Tảng Vận Tải Microservices</span>
+                </div>
+                <h1 class="home-ws-greeting guest-ws-title">
+                    Giao Nhận Chuẩn Xác, <span>Quản Lý Vận Đơn</span> Toàn Diện
+                </h1>
+                <p class="home-ws-sub">
+                    Kết nối chủ hàng, điều phối tài xế và theo dõi hành trình kiện hàng minh bạch theo từng chặng từ kho gửi đến tay người nhận.
+                </p>
+                <div class="home-ws-actions" id="heroActionBtns">
+                    <a href="/login" class="btn-hero-primary">
+                        <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập ngay
+                    </a>
+                    <a href="/register" class="btn-hero-ghost">
+                        <i class="fa-solid fa-user-plus"></i> Tạo tài khoản mới
+                    </a>
+                    <a href="/tracking" class="btn-hero-ghost">
+                        <i class="fa-solid fa-map-location-dot"></i> Bản đồ kho bãi
+                    </a>
+                </div>
+            </div>
 
-        <div class="hero-actions" id="heroActionBtns">
-            <a href="/login" class="btn-nav btn-nav-primary" style="padding: 12px 24px; font-size: 16px;">
-                Đăng nhập ngay
-            </a>
-            <a href="/register" class="btn-nav btn-nav-outline" style="padding: 12px 24px; font-size: 16px;">
-                Tạo tài khoản mới
-            </a>
+            <!-- Right Frosted Card: Quick Public Tracking -->
+            <div class="home-ws-tracking-card">
+                <div class="home-ws-tracking-title">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span>Tra cứu hành trình công khai (24/7)</span>
+                </div>
+                <form id="homeTrackingForm" class="hero-tracking-form">
+                    <div class="hero-tracking-input-wrap">
+                        <i class="fa-solid fa-barcode"></i>
+                        <input
+                            type="text"
+                            id="homeTrackingInput"
+                            class="hero-tracking-input"
+                            placeholder="Nhập mã VD... hoặc VC..."
+                            autocomplete="off"
+                        >
+                    </div>
+                    <button type="submit" class="hero-tracking-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i> Tra cứu
+                    </button>
+                </form>
+                <div style="margin-top: 10px; font-size: 12px; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <span><i class="fa-solid fa-circle-check" style="color: #34d399; margin-right: 4px;"></i> Miễn phí, không cần đăng nhập</span>
+                    <a href="/tracking" style="color: #93c5fd; font-weight: 600;">Xem mạng lưới →</a>
+                </div>
+            </div>
         </div>
-    </main>
 
-    <section class="features">
-        <div class="feature-card">
-            <div class="feature-icon">📦</div>
-            <h3 class="feature-title">Quản Lý Vận Đơn Dễ Dàng</h3>
-            <p class="feature-desc">Tạo đơn nhanh chóng, phân loại bưu kiện, tính toán cước phí và quản lý trạng thái xử lý từng đơn hàng.</p>
+        <!-- 4 KPI Highlight Cards (Khớp 100% hàng KPI khi đã đăng nhập) -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title">Kho trung chuyển</span>
+                    <div class="kpi-icon-box icon-blue"><i class="fa-solid fa-warehouse"></i></div>
+                </div>
+                <div class="kpi-value">3 Kho</div>
+                <div class="kpi-trend">
+                    <span class="trend-up"><i class="fa-solid fa-location-dot"></i> Toàn quốc</span>
+                    <span class="trend-text">HN · ĐN · TP.HCM</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title">Tuyến vận chuyển</span>
+                    <div class="kpi-icon-box icon-orange"><i class="fa-solid fa-route"></i></div>
+                </div>
+                <div class="kpi-value">5 Tuyến</div>
+                <div class="kpi-trend">
+                    <span class="trend-up" style="color: #ea580c;"><i class="fa-solid fa-truck-fast"></i> Liên tỉnh</span>
+                    <span class="trend-text">&amp; nội thành nhanh</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title">Cước mở cửa 1kg</span>
+                    <div class="kpi-icon-box icon-green"><i class="fa-solid fa-tag"></i></div>
+                </div>
+                <div class="kpi-value">25.000đ</div>
+                <div class="kpi-trend">
+                    <span class="trend-up"><i class="fa-solid fa-calculator"></i> Minh bạch</span>
+                    <span class="trend-text">+5.000đ / kg thêm</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title">Tra cứu lộ trình</span>
+                    <div class="kpi-icon-box icon-purple"><i class="fa-solid fa-location-crosshairs"></i></div>
+                </div>
+                <div class="kpi-value">24 / 7</div>
+                <div class="kpi-trend">
+                    <span class="trend-up" style="color: #7c3aed;"><i class="fa-solid fa-qrcode"></i> Trực tuyến</span>
+                    <span class="trend-text">cập nhật từng chặng</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2-Column Main Grid: Quy trình 4 bước & Máy tính cước phí -->
+        <section class="guest-main-grid">
+            <!-- Left: 4-Step Workflow Panel -->
+            <div class="dashboard-panel" id="workflowSection" style="display: flex; flex-direction: column;">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-diagram-project" style="color: var(--primary);"></i>
+                        Quy Trình Giao Nhận 4 Bước
+                    </h3>
+                    <span class="section-tag" style="margin-bottom: 0;">Vận hành khép kín</span>
+                </div>
+
+                <div class="guest-workflow-2x2">
+                    <div class="guest-step-box">
+                        <div class="guest-step-top">
+                            <span class="workflow-step-num">Bước 01</span>
+                            <div class="guest-step-icon icon-blue"><i class="fa-solid fa-file-circle-plus"></i></div>
+                        </div>
+                        <h4 class="workflow-title">Khởi Tạo Vận Đơn</h4>
+                        <p class="workflow-desc">Nhập người nhận và kiện hàng; tự động cấp mã <strong>VD</strong> và tính cước phí tức thời.</p>
+                    </div>
+
+                    <div class="guest-step-box">
+                        <div class="guest-step-top">
+                            <span class="workflow-step-num">Bước 02</span>
+                            <div class="guest-step-icon icon-purple"><i class="fa-solid fa-clipboard-check"></i></div>
+                        </div>
+                        <h4 class="workflow-title">Duyệt &amp; Điều Phối</h4>
+                        <p class="workflow-desc">Quản trị xác nhận đơn, tạo chuyến <strong>VC</strong>, gán tài xế và tuyến tối ưu.</p>
+                    </div>
+
+                    <div class="guest-step-box">
+                        <div class="guest-step-top">
+                            <span class="workflow-step-num">Bước 03</span>
+                            <div class="guest-step-icon icon-orange"><i class="fa-solid fa-route"></i></div>
+                        </div>
+                        <h4 class="workflow-title">Trung Chuyển &amp; Cập Nhật</h4>
+                        <p class="workflow-desc">Tài xế cập nhật mốc vị trí qua từng kho; khách hàng theo dõi trực tuyến 24/7.</p>
+                    </div>
+
+                    <div class="guest-step-box">
+                        <div class="guest-step-top">
+                            <span class="workflow-step-num">Bước 04</span>
+                            <div class="guest-step-icon icon-green"><i class="fa-solid fa-box-open"></i></div>
+                        </div>
+                        <h4 class="workflow-title">Hoàn Tất Giao Hàng</h4>
+                        <p class="workflow-desc">Bàn giao nguyên vẹn tới người nhận, đồng bộ trạng thái và thống kê tự động.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Quick Shipping Fee Calculator Panel -->
+            <div class="dashboard-panel calculator-panel" id="calculatorSection">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-calculator" style="color: #059669;"></i>
+                        Ước Tính Cước Phí Nhanh
+                    </h3>
+                    <span class="calc-badge">Bảng giá chuẩn</span>
+                </div>
+
+                <div class="calc-field">
+                    <label class="calc-label" for="calcWeightInput">
+                        <span>Tổng khối lượng kiện hàng (kg)</span>
+                        <span style="color: var(--text-muted); font-weight: 500;">Mở cửa 1kg: 25.000đ</span>
+                    </label>
+                    <input
+                        type="number"
+                        id="calcWeightInput"
+                        class="calc-input"
+                        min="0.1"
+                        step="0.5"
+                        value="2"
+                    >
+                    <div class="weight-chips">
+                        <button type="button" class="weight-chip" data-weight="0.5">0.5 kg</button>
+                        <button type="button" class="weight-chip active" data-weight="2">2 kg</button>
+                        <button type="button" class="weight-chip" data-weight="5">5 kg</button>
+                        <button type="button" class="weight-chip" data-weight="10">10 kg</button>
+                    </div>
+                </div>
+
+                <div class="calc-field">
+                    <div class="calc-label">
+                        <span>Gói dịch vụ vận chuyển</span>
+                    </div>
+                    <div class="service-options">
+                        <button type="button" class="service-opt-btn active" data-type="standard">
+                            <span class="service-opt-name">
+                                <i class="fa-solid fa-truck" style="color: var(--primary);"></i> Tiêu chuẩn
+                            </span>
+                            <span class="service-opt-desc">Cước phí cơ bản (×1.0)</span>
+                        </button>
+                        <button type="button" class="service-opt-btn" data-type="express">
+                            <span class="service-opt-name">
+                                <i class="fa-solid fa-jet-fighter" style="color: var(--warning);"></i> Hỏa tốc
+                            </span>
+                            <span class="service-opt-desc">Ưu tiên giao nhanh (+50%)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calc-result-box">
+                    <div class="calc-breakdown">
+                        <span>Cước 1kg đầu tiên</span>
+                        <span>25.000đ</span>
+                    </div>
+                    <div class="calc-breakdown">
+                        <span>Phụ phí vượt cân (<span id="calcExtraKg">1.0</span> kg × 5.000đ)</span>
+                        <span id="calcExtraFee">5.000đ</span>
+                    </div>
+                    <div class="calc-breakdown" id="calcExpressRow" style="display: none;">
+                        <span>Phụ phí giao hỏa tốc (+50%)</span>
+                        <span id="calcExpressFee">+15.000đ</span>
+                    </div>
+                    <div class="calc-total-row">
+                        <span class="calc-total-label">Tổng cước ước tính</span>
+                        <span class="calc-total-price" id="calcTotalPrice">30.000đ</span>
+                    </div>
+                </div>
+
+                <a href="/orders/create" id="calcOrderCta" class="calc-action-btn">
+                    <i class="fa-solid fa-paper-plane"></i> Tạo vận đơn ngay
+                </a>
+            </div>
+        </section>
+
+        <!-- Roles & Capabilities Section -->
+        <div class="dashboard-panel" id="rolesSection">
+            <div class="panel-header">
+                <h3 class="panel-title">
+                    <i class="fa-solid fa-layer-group" style="color: #7c3aed;"></i>
+                    Thiết Kế Riêng Cho Từng Vai Trò
+                </h3>
+                <button type="button" onclick="if(typeof openAuthModal==='function'){openAuthModal('login');}else{window.location.href='/login';}" class="panel-action-btn">
+                    Đăng nhập trải nghiệm →
+                </button>
+            </div>
+
+            <div class="roles-grid">
+                <div class="role-card">
+                    <div class="role-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    <h3 class="role-title">Chủ Hàng / Khách Hàng</h3>
+                    <p class="role-desc">Tạo vận đơn nhiều mặt hàng, ước tính cước tức thì và theo dõi hành trình giao nhận.</p>
+                    <ul class="role-list">
+                        <li><i class="fa-solid fa-circle-check"></i> Lên đơn nhanh ngay trên trang chủ</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Tra cứu lịch sử &amp; in phiếu vận đơn</li>
+                    </ul>
+                </div>
+
+                <div class="role-card">
+                    <div class="role-icon amber"><i class="fa-solid fa-truck-fast"></i></div>
+                    <h3 class="role-title">Tài Xế Vận Chuyển</h3>
+                    <p class="role-desc">Tiếp nhận chuyến hàng được phân công và cập nhật trạng thái từng chặng ngay tại chỗ.</p>
+                    <ul class="role-list">
+                        <li><i class="fa-solid fa-circle-check"></i> Xem danh sách chuyến hàng cần giao</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Cập nhật checkpoint qua từng kho</li>
+                    </ul>
+                </div>
+
+                <div class="role-card">
+                    <div class="role-icon emerald"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3 class="role-title">Quản Trị &amp; Điều Phối</h3>
+                    <p class="role-desc">Kiểm soát toàn bộ vận đơn, kho bãi, tuyến đường và điều phối tài xế trực quan.</p>
+                    <ul class="role-list">
+                        <li><i class="fa-solid fa-circle-check"></i> Dashboard KPI &amp; biểu đồ trực tiếp</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Duyệt đơn &amp; gán chuyến tức thì</li>
+                    </ul>
+                </div>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">🚚</div>
-            <h3 class="feature-title">Điều Phối & Theo Dõi Lộ Trình</h3>
-            <p class="feature-desc">Phân công tài xế thông minh, cập nhật vị trí kiện hàng liên tục và hỗ trợ tra cứu mã vận đơn công khai.</p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         2. KHÔNG GIAN TỔNG QUAN (AUTH HOME WORKSPACE) — Gộp Dashboard vào Trang chủ
+         ══════════════════════════════════════════════════════════════════════ -->
+    <section id="authHomeWorkspace" class="home-workspace" style="display: none;">
+        <!-- Role-aware Greeting Banner + Quick Tracking Box -->
+        <div class="home-ws-banner">
+            <div>
+                <div class="dash-role-pill" id="wsRoleBadge" style="background: rgba(255, 255, 255, 0.16); color: #ffffff; border-color: rgba(255, 255, 255, 0.25);">
+                    <i class="fa-solid fa-user"></i> <span>Đang tải vai trò...</span>
+                </div>
+                <h1 class="home-ws-greeting">Xin chào, <span id="wsDisplayName">Bạn</span>! 👋</h1>
+                <p class="home-ws-sub" id="wsGreetingSub">Hệ thống Logistics Express đã sẵn sàng. Theo dõi vận đơn, KPI và công việc ngay tại trang chủ.</p>
+                <div class="home-ws-actions" id="wsActions">
+                    <a href="/orders/create" class="btn-banner-action btn-banner-primary">
+                        <i class="fa-solid fa-plus"></i> Tạo Vận Đơn Mới
+                    </a>
+                </div>
+            </div>
+
+            <div class="home-ws-tracking-card">
+                <div class="home-ws-tracking-title">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span>Tra cứu lộ trình nhanh</span>
+                </div>
+                <form id="wsTrackingForm" class="hero-tracking-form">
+                    <div class="hero-tracking-input-wrap">
+                        <i class="fa-solid fa-barcode"></i>
+                        <input
+                            type="text"
+                            id="wsTrackingInput"
+                            class="hero-tracking-input"
+                            placeholder="Nhập mã VD... hoặc VC..."
+                            autocomplete="off"
+                        >
+                    </div>
+                    <button type="submit" class="hero-tracking-btn">
+                        <i class="fa-solid fa-magnifying-glass"></i> Tra cứu
+                    </button>
+                </form>
+            </div>
         </div>
-        <div class="feature-card">
-            <div class="feature-icon">🔔</div>
-            <h3 class="feature-title">Thông Báo Tức Thời</h3>
-            <p class="feature-desc">Cập nhật tiến trình giao hàng theo thời gian thực qua hệ thống thông báo đẩy, email và SMS.</p>
-        </div>
+
+        <!-- 4 KPI Stat Cards -->
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="wsKpiTitleTotal">Tổng vận đơn</span>
+                    <div class="kpi-icon-box icon-blue">
+                        <i class="fa-solid fa-box-archive"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="wsKpiTotal">--</div>
+                <div class="kpi-trend">
+                    <span class="trend-up"><i class="fa-solid fa-circle-check"></i> Số liệu thực tế</span>
+                    <span class="trend-text">từ cơ sở dữ liệu</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="wsKpiTitleShipping">Đang trên đường giao</span>
+                    <div class="kpi-icon-box icon-orange">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="wsKpiShipping">--</div>
+                <div class="kpi-trend">
+                    <span class="trend-up" style="color: #ea580c;"><i class="fa-solid fa-truck"></i> Vận chuyển</span>
+                    <span class="trend-text">đang thực hiện</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="wsKpiTitleDelivered">Giao thành công</span>
+                    <div class="kpi-icon-box icon-green">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="wsKpiDelivered">--</div>
+                <div class="kpi-trend">
+                    <span class="trend-up"><i class="fa-solid fa-shield-halved"></i> Hoàn thành</span>
+                    <span class="trend-text">đúng cam kết</span>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <span class="kpi-title" id="wsKpiTitlePending">Cần xử lý / Chờ nhận</span>
+                    <div class="kpi-icon-box icon-purple">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                </div>
+                <div class="kpi-value" id="wsKpiPending">--</div>
+                <div class="kpi-trend">
+                    <span class="trend-up" style="color: #7c3aed;"><i class="fa-solid fa-clock"></i> Chờ xử lý</span>
+                    <span class="trend-text">hoặc điều phối</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROLE-SPECIFIC PANELS -->
+        <!-- 1. Admin Role Panel -->
+        <section id="wsRoleAdmin" class="role-widget-grid" style="display: none;">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-list-check" style="color: #059669;"></i>
+                        Đơn hàng chờ duyệt nhanh
+                    </h3>
+                    <a href="/orders" class="panel-action-btn">Quản lý tất cả →</a>
+                </div>
+                <div id="wsAdminPendingList" class="quick-confirm-list">
+                    <div style="text-align: center; padding: 18px; color: var(--text-muted); font-size: 13.5px;">
+                        Đang tải đơn chờ duyệt...
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-network-wired" style="color: var(--primary);"></i>
+                        Hạ tầng Kho &amp; Tài xế
+                    </h3>
+                    <a href="/shipping" class="panel-action-btn">Điều phối →</a>
+                </div>
+                <div class="network-summary-list">
+                    <div class="network-summary-row">
+                        <span><i class="fa-solid fa-warehouse" style="color: #2563eb; margin-right: 8px;"></i> Kho trung chuyển</span>
+                        <span class="network-summary-val" id="wsWarehouseCount">--</span>
+                    </div>
+                    <div class="network-summary-row">
+                        <span><i class="fa-solid fa-route" style="color: #7c3aed; margin-right: 8px;"></i> Tuyến vận chuyển</span>
+                        <span class="network-summary-val" id="wsRouteCount">--</span>
+                    </div>
+                    <div class="network-summary-row">
+                        <span><i class="fa-solid fa-id-card" style="color: #059669; margin-right: 8px;"></i> Tài xế hoạt động</span>
+                        <span class="network-summary-val" id="wsDriverCount">--</span>
+                    </div>
+                    <div class="network-summary-row">
+                        <span><i class="fa-solid fa-box-open" style="color: #ea580c; margin-right: 8px;"></i> Đơn chưa phân chuyến</span>
+                        <span class="network-summary-val" id="wsUnassignedCount">--</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Driver Role Panel -->
+        <section id="wsRoleDriver" style="display: none; margin-bottom: 24px;">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-truck-ramp-box" style="color: #f59e0b;"></i>
+                        Chuyến hàng được phân công cho bạn
+                    </h3>
+                    <a href="/shipping" class="panel-action-btn">Quản lý chuyến →</a>
+                </div>
+                <div id="wsDriverShipmentsList" class="quick-confirm-list">
+                    <div style="text-align: center; padding: 18px; color: var(--text-muted); font-size: 13.5px;">
+                        Đang tải danh sách chuyến được giao...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Customer Role Panel -->
+        <section id="wsRoleCustomer" style="display: none; margin-bottom: 24px;">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-location-crosshairs" style="color: var(--primary);"></i>
+                        Theo dõi vận đơn gần nhất của bạn
+                    </h3>
+                    <a href="/tracking" class="panel-action-btn">Tra cứu mã khác →</a>
+                </div>
+                <div id="wsCustomerLatestBox">
+                    <div style="text-align: center; padding: 18px; color: var(--text-muted); font-size: 13.5px;">
+                        Đang kiểm tra vận đơn của bạn...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Grid: Recent Orders + Donut Chart & Live Activity -->
+        <section class="bottom-grid">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+                        Vận đơn phát sinh gần nhất
+                    </h3>
+                    <a href="/orders" class="panel-action-btn">Xem tất cả đơn hàng →</a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Người gửi / Nhận</th>
+                                <th>Tuyến vận chuyển</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wsRecentOrdersTbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                                    Đang tải dữ liệu vận đơn gần nhất...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i class="fa-solid fa-chart-pie" style="color: #ea580c;"></i>
+                            Cơ cấu trạng thái đơn
+                        </h3>
+                        <span style="font-size: 12.5px; color: var(--text-muted);">Tổng hợp</span>
+                    </div>
+                    <div class="chart-wrapper" style="height: 220px;">
+                        <canvas id="wsStatusDonutChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="dashboard-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">
+                            <i class="fa-solid fa-bolt" style="color: #f59e0b;"></i>
+                            Hoạt động trực tiếp
+                        </h3>
+                        <span style="font-size: 12px; font-weight: 600; color: #059669;">● Realtime</span>
+                    </div>
+                    <div class="activity-feed" id="wsLiveActivityFeed">
+                        <div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                            Đang tải luồng hoạt động...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </section>
 
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">
+                        <span class="footer-brand-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                        <span>Logistics <em>Express</em></span>
+                    </div>
+                    <p class="footer-about">
+                        Nền tảng Quản lý Vận đơn &amp; Vận chuyển kiến trúc Microservices, hỗ trợ điều phối tài xế và tra cứu lộ trình minh bạch theo từng chặng.
+                    </p>
+                    <div class="footer-hub-pill">
+                        <i class="fa-solid fa-circle-dot"></i>
+                        <span>Mạng lưới Bắc · Trung · Nam đang hoạt động</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title">Dịch Vụ &amp; Tra Cứu</h4>
+                    <ul class="footer-col-list">
+                        <li><a href="/tracking"><i class="fa-solid fa-location-crosshairs"></i> Tra cứu hành trình</a></li>
+                        <li><a href="#calculatorSection"><i class="fa-solid fa-calculator"></i> Ước tính cước phí</a></li>
+                        <li><a href="#workflowSection"><i class="fa-solid fa-diagram-project"></i> Quy trình giao nhận</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title" id="footerAccountTitle">Truy Cập Nhanh</h4>
+                    <ul class="footer-col-list" id="footerAccountLinks">
+                        <li><a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a></li>
+                        <li><a href="/register"><i class="fa-solid fa-user-plus"></i> Đăng ký tài khoản</a></li>
+                        <li><a href="/dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-col-title">Kho Trung Chuyển</h4>
+                    <ul class="footer-col-list">
+                        <li><i class="fa-solid fa-warehouse"></i> Kho Tân Bình – TP.HCM</li>
+                        <li><i class="fa-solid fa-warehouse"></i> Kho Long Biên – Hà Nội</li>
+                        <li><i class="fa-solid fa-warehouse"></i> Kho Hải Châu – Đà Nẵng</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-copy">
+                    © 2026 Logistics Express · Hệ thống Quản lý Vận đơn &amp; Vận chuyển Microservices
+                </div>
+                <div class="footer-session-pill" id="footerSessionStatus">
+                    <i class="fa-solid fa-headset"></i>
+                    <span>Tra cứu vận đơn công khai 24/7</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <!-- Core Scripts -->
-    <script src="/static/js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="/static/js/config.js?v=20261206"></script>
     <script src="/static/js/api/httpClient.js"></script>
     <script src="/static/js/api/authApi.js"></script>
-    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/api/orderApi.js?v=20261205"></script>
+    <script src="/static/js/api/shippingApi.js"></script>
+    <script src="/static/js/api/paymentApi.js?v=20261206"></script>
+    <script src="/static/js/utils/auth.js?v=20261205-4"></script>
     <script src="/static/js/components/toast.js"></script>
-    <script src="/static/js/components/navbar.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            if (isLoggedIn()) {
-                const actionContainer = document.getElementById("heroActionBtns");
-                if (actionContainer) {
-                    actionContainer.innerHTML = `
-                        <a href="/dashboard" class="btn-nav btn-nav-primary" style="padding: 12px 28px; font-size: 16px;">
-                            🚀 Đến Dashboard Quản Lý
-                        </a>
-                    `;
-                }
-            }
-        });
-    </script>
+    <script src="/static/js/components/modal.js?v=20261206"></script>
+    <script src="/static/js/components/navbar.js?v=20261206"></script>
+    <script src="/static/js/pages/homeDashboard.js?v=20261206"></script>
 </body>
 </html>

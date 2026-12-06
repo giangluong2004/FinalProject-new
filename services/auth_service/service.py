@@ -3,7 +3,8 @@ from database.models.user import User
 from services.auth_service.schemas import RegisterRequest, LoginRequest, ProfileUpdateRequest, ChangePasswordRequest
 from services.auth_service.repository import AuthRepository
 from services.auth_service.dependencies import hash_password, verify_password, create_access_token
-from shared.exceptions import UnauthorizedException, ConflictException, BadRequestException
+from shared.constants import UserRole
+from shared.exceptions import UnauthorizedException, ConflictException, BadRequestException, ForbiddenException
 from shared.response import success_response
 
 
@@ -12,6 +13,10 @@ class AuthService:
         self.repo = AuthRepository(db)
 
     def register(self, data: RegisterRequest):
+        role_val = data.role.value if hasattr(data.role, "value") else str(data.role).lower()
+        if role_val == UserRole.ADMIN.value:
+            raise ForbiddenException(detail="Không được phép tự đăng ký tài khoản Quản trị viên qua cổng công khai")
+
         username = data.username.strip()
         email = data.email.strip().lower()
 

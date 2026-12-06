@@ -9,72 +9,32 @@
     <!-- CSS -->
     <link rel="stylesheet" href="/static/css/variables.css">
     <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
-    <link rel="stylesheet" href="/static/css/pages/orders.css">
-    <link rel="stylesheet" href="/static/css/pages/shipping.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css?v=20261205">
     <link rel="stylesheet" href="/static/css/components/toast.css">
+    <link rel="stylesheet" href="/static/css/components/modal.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/workspace.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/orders.css?v=20261205-8">
+    <link rel="stylesheet" href="/static/css/pages/shipping.css?v=20261205-4">
 </head>
-<body>
-    <div class="dashboard-layout">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-brand-icon"><i class="fa-solid fa-truck-fast"></i></div>
-                <div class="sidebar-brand-text">Logistics <span>Express</span></div>
+<body class="ws-body">
+    <div id="main-navbar"></div>
+
+    <main class="ws-shell" style="max-width: 860px;">
+        <section class="ws-page-banner" style="padding: 22px 28px;">
+            <div class="ws-banner-left">
+                <div class="ws-breadcrumb">
+                    <a href="/">Trang chủ</a> <span>/</span> <a href="/shipping">Vận chuyển</a> <span>/</span> <span>Điều phối mới</span>
+                </div>
+                <h1 class="ws-page-title">Điều Phối &amp; Phân Công Chuyến</h1>
+                <p class="ws-page-sub">Chọn kiện hàng trong danh sách chờ để khởi tạo chuyến vận chuyển và bàn giao cho tài xế.</p>
             </div>
-            <nav class="sidebar-nav">
-                <div class="nav-section-title">Tổng quan</div>
-                <ul class="nav-menu">
-                    <li><a href="/dashboard" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a></li>
-                </ul>
-                <div class="nav-section-title">Quản lý vận đơn</div>
-                <ul class="nav-menu">
-                    <li><a href="/orders" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i><span>Danh sách đơn hàng</span></a></li>
-                    <li><a href="/orders/create" class="nav-link"><i class="fa-solid fa-circle-plus"></i><span>Tạo vận đơn mới</span></a></li>
-                </ul>
-                <div class="nav-section-title">Điều phối & Lộ trình</div>
-                <ul class="nav-menu">
-                    <li><a href="/shipping" class="nav-link active"><i class="fa-solid fa-route"></i><span>Quản lý vận chuyển</span></a></li>
-                    <li><a href="/tracking" class="nav-link"><i class="fa-solid fa-location-crosshairs"></i><span>Tra cứu lộ trình</span></a></li>
-                </ul>
-            </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
-                    <div class="sidebar-user-details">
-                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
-                        <div class="sidebar-user-role" id="sidebarUserRole">Quản trị viên</div>
-                    </div>
-                </div>
+            <div class="ws-banner-right">
+                <a href="/shipping" class="ws-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Quay lại danh sách</a>
             </div>
-        </aside>
+        </section>
 
-        <!-- Main Wrapper -->
-        <div class="main-wrapper">
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
-                    <a href="/shipping" style="color: var(--text-muted);">Quản lý vận chuyển</a>
-                    <span>/</span>
-                    <span style="color: var(--primary);">Điều phối mới</span>
-                </div>
-                <div class="header-actions">
-                    <a href="/shipping" class="panel-action-btn">
-                        <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
-                    </a>
-                </div>
-            </header>
-
-            <main class="content-body" style="max-width: 800px; margin: 0 auto;">
-                <div style="margin-bottom: 24px;">
-                    <h1 style="font-size: 24px; font-weight: 800; color: var(--text-heading); margin-bottom: 6px;">
-                        🚚 Điều Phối & Phân Công Chuyến Vận Chuyển
-                    </h1>
-                    <p style="font-size: 14px; color: var(--text-muted);">
-                        Chọn kiện hàng trong danh sách chờ để khởi tạo chuyến vận chuyển và bàn giao cho tài xế.
-                    </p>
-                </div>
-
-                <div class="dashboard-panel" style="padding: 28px;">
+        <div class="dashboard-panel" style="padding: 28px;">
                     <form id="standaloneAssignForm">
                         <div class="form-group" style="margin-bottom: 18px;">
                             <label class="form-label">
@@ -116,10 +76,10 @@
                             </button>
                         </div>
                     </form>
-                </div>
-            </main>
         </div>
-    </div>
+    </main>
+
+    <footer id="site-footer" class="landing-footer"></footer>
 
     <!-- Scripts -->
     <script src="/static/js/config.js"></script>
@@ -127,11 +87,13 @@
     <script src="/static/js/api/authApi.js"></script>
     <script src="/static/js/api/orderApi.js"></script>
     <script src="/static/js/api/shippingApi.js"></script>
-    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/utils/auth.js?v=20261205-4"></script>
     <script>
         requireAdmin();
     </script>
     <script src="/static/js/components/toast.js"></script>
+    <script src="/static/js/components/modal.js?v=20261205"></script>
+    <script src="/static/js/components/navbar.js?v=20261205-4"></script>
     <script src="/static/js/pages/shipping.js"></script>
 </body>
 </html>

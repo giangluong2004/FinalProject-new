@@ -9,127 +9,38 @@
     <!-- CSS -->
     <link rel="stylesheet" href="/static/css/variables.css">
     <link rel="stylesheet" href="/static/css/main.css">
-    <link rel="stylesheet" href="/static/css/pages/dashboard.css">
-    <link rel="stylesheet" href="/static/css/pages/orders.css">
+    <link rel="stylesheet" href="/static/css/components/navbar.css?v=20261205">
     <link rel="stylesheet" href="/static/css/components/toast.css">
+    <link rel="stylesheet" href="/static/css/components/modal.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/components/workspace.css?v=20261205">
+    <link rel="stylesheet" href="/static/css/pages/dashboard.css?v=20261205-3">
+    <link rel="stylesheet" href="/static/css/pages/orders.css?v=20261205">
 </head>
-<body>
-    <div class="dashboard-layout">
-        <!-- ══════════════════════════════════════════════
-             1. SIDEBAR
-             ══════════════════════════════════════════════ -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="sidebar-brand-icon">
-                    <i class="fa-solid fa-truck-fast"></i>
+<body class="ws-body">
+    <div id="main-navbar"></div>
+
+    <main class="ws-shell" id="detailContentContainer">
+        <!-- Modern Gradient Banner -->
+        <section class="ws-page-banner" style="padding: 20px 28px;">
+            <div class="ws-banner-left">
+                <div class="ws-breadcrumb">
+                    <a href="/">Trang chủ</a> <span>/</span> <a href="/orders">Vận đơn</a> <span>/</span> <span>Chi tiết</span>
                 </div>
-                <div class="sidebar-brand-text">
-                    Logistics <span>Express</span>
-                </div>
+                <h1 class="ws-page-title" style="font-size: 22px;">Chi Tiết Vận Đơn &amp; Phiếu Gửi Hàng</h1>
             </div>
-
-            <nav class="sidebar-nav">
-                <div class="nav-section-title">Tổng quan</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/dashboard" class="nav-link">
-                            <i class="fa-solid fa-chart-pie"></i>
-                            <span>Dashboard</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Quản lý vận đơn</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/orders" class="nav-link active">
-                            <i class="fa-solid fa-boxes-stacked"></i>
-                            <span>Danh sách đơn hàng</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/orders/create" class="nav-link">
-                            <i class="fa-solid fa-circle-plus"></i>
-                            <span>Tạo vận đơn mới</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Điều phối & Lộ trình</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/shipping" class="nav-link">
-                            <i class="fa-solid fa-route"></i>
-                            <span>Quản lý vận chuyển</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/tracking" class="nav-link">
-                            <i class="fa-solid fa-location-crosshairs"></i>
-                            <span>Tra cứu lộ trình</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <div class="nav-section-title">Đối tác & Hệ thống</div>
-                <ul class="nav-menu">
-                    <li>
-                        <a href="/users" class="nav-link">
-                            <i class="fa-solid fa-users"></i>
-                            <span>Khách hàng & Tài xế</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/profile" class="nav-link">
-                            <i class="fa-solid fa-user-gear"></i>
-                            <span>Hồ sơ tài khoản</span>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar" id="sidebarAvatar">U</div>
-                    <div class="sidebar-user-details">
-                        <div class="sidebar-user-name" id="sidebarUserName">Đang tải...</div>
-                        <div class="sidebar-user-role" id="sidebarUserRole">Khách hàng</div>
-                    </div>
-                    <button class="sidebar-logout-btn" id="logoutBtnSidebar" title="Đăng xuất">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                    </button>
-                </div>
+            <div class="ws-banner-right">
+                <a href="/orders" class="ws-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Danh sách đơn</a>
             </div>
-        </aside>
+        </section>
 
-        <!-- ══════════════════════════════════════════════
-             2. MAIN WRAPPER
-             ══════════════════════════════════════════════ -->
-        <div class="main-wrapper">
-            <!-- Header -->
-            <header class="top-header">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
-                    <a href="/dashboard" style="color: var(--text-muted);">Dashboard</a>
-                    <span>/</span>
-                    <a href="/orders" style="color: var(--text-muted);">Vận đơn</a>
-                    <span>/</span>
-                    <span style="color: var(--primary);">Chi tiết</span>
-                </div>
-
-                <div class="header-actions">
-                    <a href="/orders" class="panel-action-btn">
-                        <i class="fa-solid fa-arrow-left"></i> Danh sách đơn
-                    </a>
-                </div>
-            </header>
-
-            <!-- Body -->
-            <main class="content-body" id="detailContentContainer">
-                <!-- Detail Header Card -->
-                <div class="detail-header-card">
+        <!-- Detail Header Card -->
+        <div class="detail-header-card">
                     <div>
-                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
                             <span class="detail-code-badge" id="orderCodeTitle">#VD...</span>
+                            <button id="btnCopyOrderCode" class="btn-page" type="button" title="Sao chép mã đơn" style="padding: 4px 10px; font-size: 12px;">
+                                <i class="fa-solid fa-copy"></i> Copy
+                            </button>
                             <span id="orderStatusBadgeHeader" class="status-tag status-pending">Đang tải...</span>
                         </div>
                         <div style="font-size: 13.5px; color: var(--text-muted);">
@@ -137,16 +48,26 @@
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 10px;">
-                        <a id="btnTrackThisOrder" href="/tracking" class="btn-page" style="padding: 9px 16px; color: var(--primary); font-weight: 700; text-decoration: none;">
-                            <i class="fa-solid fa-location-crosshairs"></i> Tra cứu lộ trình
-                        </a>
-                        <button onclick="window.print()" class="btn-page" style="padding: 9px 16px;">
-                            <i class="fa-solid fa-print"></i> In phiếu gửi
-                        </button>
-                        <button id="btnCancelOrder" class="btn-nav btn-nav-danger" style="display: none; padding: 9px 16px;">
-                            <i class="fa-solid fa-ban"></i> Hủy đơn hàng
-                        </button>
+                    <div class="detail-header-right">
+                        <div class="detail-qr-chip" title="Mã QR tra cứu vận đơn">
+                            <div class="detail-qr-box" id="orderDetailQrCode"></div>
+                            <div style="font-size: 11.5px; line-height: 1.35;">
+                                <div style="font-weight: 700; color: var(--text-heading);">QR Vận Đơn</div>
+                                <div style="color: var(--text-muted);">Quét để tra cứu</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <a id="btnTrackThisOrder" href="/tracking" class="btn-page" style="padding: 9px 16px; color: var(--primary); font-weight: 700; text-decoration: none;">
+                                <i class="fa-solid fa-location-crosshairs"></i> Tra cứu lộ trình
+                            </a>
+                            <button id="btnPreviewWaybill" type="button" class="btn-page" style="padding: 9px 16px; font-weight: 600;">
+                                <i class="fa-solid fa-print"></i> Xem &amp; In phiếu gửi
+                            </button>
+                            <button id="btnCancelOrder" class="btn-nav btn-nav-danger" style="display: none; padding: 9px 16px;">
+                                <i class="fa-solid fa-ban"></i> Hủy đơn hàng
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -188,7 +109,7 @@
                 </div>
 
                 <!-- Two-Column Information Details -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                <div class="detail-grid-2col">
                     <!-- Cột 1: Thông tin Giao Nhận & Lịch sử -->
                     <div>
                         <!-- Người gửi -->
@@ -286,17 +207,125 @@
                         </div>
                     </div>
                 </div>
-            </main>
+            </div>
+    </main>
+
+    <footer id="site-footer" class="landing-footer"></footer>
+
+    <!-- Waybill Preview & Print Modal -->
+    <div id="waybillModal" class="waybill-modal-overlay">
+        <div class="waybill-modal-dialog">
+            <div class="waybill-modal-bar">
+                <div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15.5px; color: var(--text-heading);">
+                    <i class="fa-solid fa-receipt" style="color: var(--primary);"></i>
+                    <span>Xem Trước Phiếu Vận Đơn (Waybill)</span>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btnPrintWaybillNow" type="button" class="btn-banner-action btn-banner-primary" style="background: var(--primary); color: #ffffff; padding: 8px 16px; font-size: 13px;">
+                        <i class="fa-solid fa-print"></i> In phiếu ngay
+                    </button>
+                    <button id="btnCloseWaybillModal" type="button" class="btn-page" style="padding: 8px 14px;">
+                        Đóng
+                    </button>
+                </div>
+            </div>
+
+            <div class="waybill-modal-scroll">
+                <div id="waybillPrintableSheet" class="waybill-sheet">
+                    <div class="waybill-top">
+                        <div>
+                            <div class="waybill-brand">
+                                <i class="fa-solid fa-truck-fast"></i>
+                                <span>LOGISTICS EXPRESS</span>
+                            </div>
+                            <div style="font-size: 12px; color: #475569; margin-top: 3px;">
+                                PHIẾU GỬI HÀNG CHUYỂN PHÁT NHANH / SHIPPING WAYBILL
+                            </div>
+                            <div style="font-size: 11.5px; color: #64748b; margin-top: 2px;">
+                                Ngày tạo: <span id="wbCreatedAt">--</span>
+                            </div>
+                        </div>
+
+                        <div class="waybill-code-block">
+                            <div style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">MÃ VẬN ĐƠN</div>
+                            <div class="waybill-code-text" id="wbOrderCode">VD...</div>
+                        </div>
+
+                        <div class="waybill-qr-wrap" id="wbQrCode"></div>
+                    </div>
+
+                    <div class="waybill-parties">
+                        <div class="waybill-party-box">
+                            <div class="waybill-party-title"><i class="fa-solid fa-arrow-up-from-bracket"></i> Điểm lấy hàng (Người gửi)</div>
+                            <div id="wbPickupAddress" style="font-weight: 600; line-height: 1.45;">--</div>
+                        </div>
+                        <div class="waybill-party-box">
+                            <div class="waybill-party-title"><i class="fa-solid fa-location-dot"></i> Người nhận hàng</div>
+                            <div style="font-weight: 700;" id="wbReceiverName">--</div>
+                            <div style="font-size: 12.5px; color: #334155;" id="wbReceiverPhone">--</div>
+                            <div style="margin-top: 3px; line-height: 1.4;" id="wbDeliveryAddress">--</div>
+                        </div>
+                    </div>
+
+                    <table class="waybill-table">
+                        <thead>
+                            <tr>
+                                <th>Tên kiện hàng</th>
+                                <th style="width: 75px;">Số lượng</th>
+                                <th style="width: 95px;">Khối lượng</th>
+                                <th>Mô tả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wbItemsBody"></tbody>
+                    </table>
+
+                    <div style="font-size: 12px; color: #334155; margin-bottom: 14px;">
+                        <strong>Ghi chú đơn hàng:</strong> <span id="wbNote">--</span>
+                    </div>
+
+                    <div class="waybill-summary-strip">
+                        <div class="waybill-stat-box">
+                            <div class="waybill-stat-label">Tổng khối lượng</div>
+                            <div class="waybill-stat-val" id="wbWeight">-- kg</div>
+                        </div>
+                        <div class="waybill-stat-box">
+                            <div class="waybill-stat-label">Cước vận chuyển</div>
+                            <div class="waybill-stat-val" style="color: #2563eb;" id="wbCost">-- đ</div>
+                        </div>
+                        <div class="waybill-stat-box">
+                            <div class="waybill-stat-label">Trạng thái</div>
+                            <div class="waybill-stat-val" id="wbStatus" style="font-size: 14px;">--</div>
+                        </div>
+                    </div>
+
+                    <div class="waybill-signatures">
+                        <div>
+                            <strong>Chữ ký người gửi</strong>
+                            <div style="color: #64748b; font-size: 11px;">(Xác nhận thông tin kiện hàng)</div>
+                            <div class="waybill-sig-space"></div>
+                        </div>
+                        <div>
+                            <strong>Chữ ký người nhận / Bưu tá</strong>
+                            <div style="color: #64748b; font-size: 11px;">(Xác nhận giao nhận nguyên vẹn)</div>
+                            <div class="waybill-sig-space"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/config.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="/static/js/config.js?v=20261206"></script>
     <script src="/static/js/api/httpClient.js"></script>
     <script src="/static/js/api/authApi.js"></script>
-    <script src="/static/js/api/orderApi.js"></script>
-    <script src="/static/js/utils/auth.js"></script>
+    <script src="/static/js/api/orderApi.js?v=20261205"></script>
+    <script src="/static/js/api/paymentApi.js?v=20261206"></script>
+    <script src="/static/js/utils/auth.js?v=20261205-4"></script>
     <script src="/static/js/components/toast.js"></script>
-    <script src="/static/js/pages/orders.js"></script>
+    <script src="/static/js/components/modal.js?v=20261206"></script>
+    <script src="/static/js/components/navbar.js?v=20261206"></script>
+    <script src="/static/js/pages/orders.js?v=20261206"></script>
 </body>
 </html>

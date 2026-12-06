@@ -6,4 +6,5 @@ const API = {
     USERS: `${API_BASE_URL}/users`,
     ORDERS: `${API_BASE_URL}/orders`,
     SHIPPING: `${API_BASE_URL}/shipping`,
+    PAYMENTS: `${API_BASE_URL}/payments`,
 };

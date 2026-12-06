@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 showAlert("Đăng ký thành công! Đang chuyển hướng...", "success");
 
                 setTimeout(() => {
-                    window.location.href = "/login";
+                    window.location.href = "/?auth=login";
                 }, 1200);
             } catch (err) {
                 console.error("Register error:", err);

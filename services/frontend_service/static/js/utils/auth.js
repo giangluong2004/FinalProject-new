@@ -47,25 +47,31 @@ function isLoggedIn() {
 
 function logout() {
     clearAuth();
-    window.location.href = "/login";
+    window.location.href = "/";
 }
 
 function requireAuth() {
     if (!isLoggedIn()) {
-        window.location.href = "/login";
+        window.location.href = "/?auth=login";
     }
 }
 
 function redirectIfLoggedIn() {
     if (isLoggedIn()) {
-        window.location.href = "/dashboard";
+        window.location.href = "/";
     }
 }
-function requireAdmin() {
-    requireAuth(); // Bắt buộc phải đăng nhập trước
+function requireRoles(allowedRoles = []) {
+    requireAuth();
     const user = getUser();
-    if (!user || (user.role || "").toLowerCase() !== "admin") {
-        alert("⚠️ Bạn không có quyền truy cập vào trang quản trị này!");
-        window.location.href = "/dashboard";
+    const role = (user && user.role ? user.role : "").toLowerCase();
+    const allowed = allowedRoles.map(r => r.toLowerCase());
+    if (!user || !allowed.includes(role)) {
+        alert("⚠️ Bạn không có quyền truy cập vào trang này!");
+        window.location.href = "/";
     }
+}
+
+function requireAdmin() {
+    requireRoles(["admin"]);
 }

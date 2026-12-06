@@ -11,6 +11,7 @@ from services.shipping_service.schemas import (
 )
 from shared.response import success_response, pagination_response
 from shared.exceptions import NotFoundException, BadRequestException
+from shared.constants import OrderStatus, ShipmentStatus
 from shared.utils import generate_shipment_code
 
 
@@ -47,13 +48,32 @@ class ShippingService:
         if not data.order_id:
             raise BadRequestException(detail="Mã đơn hàng (order_id) không được để trống")
 
-        # Kiểm tra xem đơn hàng đã có shipment chưa
-        existing = self.repo.db.query(self.repo.db.query(self.repo.get_shipment_by_id).first.__self__.models.shipment.Shipment if hasattr(self.repo, 'models') else None)
-        # Sử dụng truy vấn trực tiếp an toàn
         from database.models.shipment import Shipment
+        from database.models.order import Order
+        from database.models.user import Driver
+        from database.models.route import Route
+
+        order = self.repo.db.query(Order).filter(Order.id == data.order_id).first()
+        if not order:
+            raise NotFoundException(detail=f"Không tìm thấy đơn hàng #{data.order_id}")
+
+        ost = (order.status.value if hasattr(order.status, "value") else str(order.status)).lower()
+        if ost in (OrderStatus.CANCELLED.value, OrderStatus.DELIVERED.value):
+            raise BadRequestException(detail=f"Không thể tạo chuyến cho đơn hàng đang ở trạng thái '{ost}'")
+
         existed_shipment = self.repo.db.query(Shipment).filter(Shipment.order_id == data.order_id).first()
         if existed_shipment:
             raise BadRequestException(detail=f"Đơn hàng #{data.order_id} đã có chuyến hàng ({existed_shipment.shipment_code})")
+
+        if data.driver_id is not None:
+            driver = self.repo.db.query(Driver).filter(Driver.id == data.driver_id).first()
+            if not driver:
+                raise NotFoundException(detail=f"Không tìm thấy tài xế #{data.driver_id}")
+
+        if data.route_id is not None:
+            route = self.repo.db.query(Route).filter(Route.id == data.route_id).first()
+            if not route:
+                raise NotFoundException(detail=f"Không tìm thấy tuyến đường #{data.route_id}")
 
         code = generate_shipment_code()
         shipment = self.repo.create_shipment(data, code)
@@ -66,6 +86,17 @@ class ShippingService:
         shipment = self.repo.get_shipment_by_id(shipment_id)
         if not shipment:
             raise NotFoundException(detail="Không tìm thấy chuyến hàng")
+
+        cur_st = (shipment.status.value if hasattr(shipment.status, "value") else str(shipment.status)).lower()
+        if cur_st == ShipmentStatus.COMPLETED.value:
+            raise BadRequestException(detail="Chuyến hàng đã hoàn thành, không thể phân công lại")
+
+        from database.models.user import Driver
+        from database.models.route import Route
+        if not self.repo.db.query(Driver).filter(Driver.id == data.driver_id).first():
+            raise NotFoundException(detail=f"Không tìm thấy tài xế #{data.driver_id}")
+        if data.route_id is not None and not self.repo.db.query(Route).filter(Route.id == data.route_id).first():
+            raise NotFoundException(detail=f"Không tìm thấy tuyến đường #{data.route_id}")
 
         updated = self.repo.assign_driver_and_route(
             shipment=shipment,
@@ -82,6 +113,10 @@ class ShippingService:
         shipment = self.repo.get_shipment_by_id(shipment_id)
         if not shipment:
             raise NotFoundException(detail="Không tìm thấy chuyến hàng")
+
+        cur_st = (shipment.status.value if hasattr(shipment.status, "value") else str(shipment.status)).lower()
+        if cur_st == ShipmentStatus.COMPLETED.value:
+            raise BadRequestException(detail="Chuyến hàng đã giao hoàn tất, không thể cập nhật lại trạng thái")
 
         updated = self.repo.update_shipment_status(
             shipment=shipment,
