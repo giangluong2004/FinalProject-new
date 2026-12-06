@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (subEl) subEl.textContent = "Theo dõi số tiền cần thu của người nhận cho từng chuyến giao và xác nhận thu COD với hệ thống.";
     } else if (role === "customer") {
         if (pillEl) pillEl.innerHTML = `<i class="fa-solid fa-wallet"></i> <span>Ví &amp; Đối soát Chủ hàng</span>`;
-        if (titleEl) titleEl.textContent = "Thanh Toán Cước &amp; Nhận Tiền COD";
+        if (titleEl) titleEl.textContent = "Thanh Toán Cước & Nhận Tiền COD";
         if (subEl) subEl.textContent = "Thanh toán cước trực tuyến qua VietQR/Ví điện tử và theo dõi đối soát tiền thu hộ COD của đơn hàng.";
     }
 
